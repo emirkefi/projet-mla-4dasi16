@@ -1,0 +1,15 @@
+ID,Groupe,Dataset,Lignes,Features,Numériques,Catégorielles,Manquants_%,Cols_>20%_manq.,Doublons,Positifs_%,Cible,Attendu_vs_réel
+D02,Cœur,Health care: Heart attack possibility,303,13,13,0,0.0,0,1,54.5,target,✓ conforme au Tableau 2
+D04,Cœur,Heart Failure Prediction,299,12,12,0,0.0,0,0,32.1,DEATH_EVENT,✓ conforme au Tableau 2
+D05,Foie,Liver Disorders (BUPA),345,6,6,0,0.0,0,4,58.0,selector,✓ conforme au Tableau 2
+D06,Foie,Indian Liver Patient (ILPD),583,10,9,1,0.07,0,13,71.4,label,✓ conforme au Tableau 2
+D07,Foie,COVID-19 Effect on Liver Cancer Prediction,450,26,9,17,33.28,15,0,68.9,Cancer,✓ conforme au Tableau 2
+D08,Diabète,Early Stage Diabetes Risk Prediction,520,16,1,15,0.0,0,269,61.5,class,✓ conforme au Tableau 2
+D09,Diabète,Diabetes Prediction with KNN,768,8,8,0,0.0,0,0,34.9,Outcome,✓ conforme au Tableau 2
+D10,Diabète,Diabetes Dataset 2019,952,17,4,13,0.29,0,624,27.9,Diabetic,✓ conforme au Tableau 2
+D11,Diabète,Diabetic Retinopathy Debrecen,1151,19,19,0,0.0,0,5,53.1,Class,✓ conforme au Tableau 2
+D12,Reins,Chronic Kidney Disease (Iqbal),400,25,15,10,10.12,5,0,62.5,classification,✓ conforme au Tableau 2
+D13,Reins,Chronic Kidney Disease (Pandit),400,13,13,0,0.0,0,0,62.5,Class,✓ conforme au Tableau 2
+D14,Reins,Kidney Stone Dataset,90,7,7,0,0.0,0,0,50.0,target,✓ conforme au Tableau 2
+D15,Peau,Skin Cancer MNIST : HAM10000 (métadonnées),10015,6,1,5,0.09,0,0,19.5,dx,✓ conforme au Tableau 2
+D16,Peau,Dermatology (Skin),366,34,34,0,0.06,0,0,30.6,class,✓ conforme au Tableau 2
