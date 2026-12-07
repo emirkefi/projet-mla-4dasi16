@@ -1,0 +1,23 @@
+# Core
+numpy>=1.26
+pandas>=2.1
+scipy>=1.11
+scikit-learn>=1.4
+charset-normalizer>=3.0
+
+# Ensemble members used by the reference protocol
+xgboost>=2.0
+lightgbm>=4.0
+catboost>=1.2
+
+# Figures / explainability
+matplotlib>=3.8
+shap>=0.44
+
+# Excel ingestion (.xlsx/.xls)
+openpyxl>=3.1
+
+# Notebook execution
+nbformat>=5.9
+nbclient>=0.10
+ipykernel>=6.29

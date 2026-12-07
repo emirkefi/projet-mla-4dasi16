@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+*.pyc
+cleaned_datasets/
+catboost_info/
+.ipynb_checkpoints/

@@ -1,0 +1,151 @@
+dataset,rank,feature,importance
+Indian Liver Patient Dataset (ILPD),1,col_4,0.023238222893320427
+Indian Liver Patient Dataset (ILPD),2,col_5,0.012657926341849835
+Indian Liver Patient Dataset (ILPD),3,col_2,0.006116448024062748
+Indian Liver Patient Dataset (ILPD),4,col_3,0.004597936109071998
+Indian Liver Patient Dataset (ILPD),5,col_0,0.0034157790709500534
+Indian Liver Patient Dataset (ILPD),6,col_1_female,0.0031822806014098594
+Indian Liver Patient Dataset (ILPD),7,col_1_male,0.0031822806014098594
+Indian Liver Patient Dataset (ILPD),8,col_6,0.0030113707570235794
+Indian Liver Patient Dataset (ILPD),9,col_9,0.0026589772177913807
+Indian Liver Patient Dataset (ILPD),10,col_8,0.001067836917086451
+bupa,1,col_2,0.16190790497156357
+bupa,2,col_1,0.07406270637705874
+bupa,3,col_4,0.07225649360575719
+bupa,4,col_0,0.028379494103941538
+bupa,5,col_3,0.024105106408712863
+bupa,6,col_5,0.008565047749985122
+covid-liver,1,Prev_known_cirrhosis_n,0.06945806559530596
+covid-liver,2,Surveillance_programme_y,0.027572387955535915
+covid-liver,3,Surveillance_programme_n,0.010456651326575384
+covid-liver,4,Treatment_grps_medical,0.008985486444446166
+covid-liver,5,Treatment_grps_tace,0.006739114833334625
+covid-liver,6,Mode_Presentation_surveillance,0.004492743222223083
+covid-liver,7,Mode_Presentation_symptomatic,0.004236712693378086
+covid-liver,8,HCC_BCLC_Stage_d,0.0022463716111115416
+covid-liver,9,Cirrhosis_n,0.0022463716111115416
+covid-liver,10,Month,0.0
+dermatology,1,col_14,0.11369563349416364
+dermatology,2,col_4,0.07915628868489281
+dermatology,3,col_19,0.029479290788865707
+dermatology,4,col_27,0.024867442258746774
+dermatology,5,col_25,0.022089541769175703
+dermatology,6,col_3,0.007941710916539325
+dermatology,7,col_21,0.005747709501543663
+dermatology,8,col_13,0.005465940248549073
+dermatology,9,col_30,2.38748064834704e-05
+dermatology,10,col_0,0.0
+diabetes,1,Glucose,0.06802564899808741
+diabetes,2,BMI,0.0489710752093506
+diabetes,3,Age,0.017875463108282207
+diabetes,4,Insulin,0.003705735271490762
+diabetes,5,BloodPressure,4.90008637002326e-05
+diabetes,6,SkinThickness,-0.008848614040259429
+diabetes,7,Pedigree,-0.010020069592240754
+diabetes,8,Pregnancies,-0.013571359967295239
+diabetes_data_upload,1,Age,0.022940555772128945
+diabetes_data_upload,2,sudden weight loss_no,0.022498928916839932
+diabetes_data_upload,3,Gender_male,0.01875208471458776
+diabetes_data_upload,4,sudden weight loss_yes,0.01875208471458776
+diabetes_data_upload,5,Polyphagia_no,0.018734221011260876
+diabetes_data_upload,6,Gender_female,0.011365423840959909
+diabetes_data_upload,7,Genital thrush_no,0.011240532606756526
+diabetes_data_upload,8,visual blurring_yes,0.011240532606756526
+diabetes_data_upload,9,visual blurring_no,0.011240532606756526
+diabetes_data_upload,10,Polyuria_yes,0.008547086470241494
+diabetes_dataset__2019,1,Age_less than 40,0.0493874887022433
+diabetes_dataset__2019,2,Pregancies,0.04491098658889736
+diabetes_dataset__2019,3,Family_Diabetes_no,0.024949974345672164
+diabetes_dataset__2019,4,Family_Diabetes_yes,0.024949974345672164
+diabetes_dataset__2019,5,Stress_sometimes,0.020570661925629417
+diabetes_dataset__2019,6,RegularMedicine_no,0.01883502188240511
+diabetes_dataset__2019,7,RegularMedicine_yes,0.01883502188240511
+diabetes_dataset__2019,8,BMI,0.01723095781493187
+diabetes_dataset__2019,9,Pdiabetes_0,0.016287838582338954
+diabetes_dataset__2019,10,Pdiabetes_yes,0.016287838582338954
+heart_failure_clinical_records_dataset,1,time,0.17692734963655904
+heart_failure_clinical_records_dataset,2,ejection_fraction,0.05424046499477551
+heart_failure_clinical_records_dataset,3,serum_creatinine,0.05184465769163824
+heart_failure_clinical_records_dataset,4,age,0.031980133884639314
+heart_failure_clinical_records_dataset,5,serum_sodium,0.027574100006956214
+heart_failure_clinical_records_dataset,6,sex,0.017328845740150235
+heart_failure_clinical_records_dataset,7,anaemia,0.012127603051171377
+heart_failure_clinical_records_dataset,8,platelets,0.007111369251121946
+heart_failure_clinical_records_dataset,9,creatinine_phosphokinase,0.0038377916778726817
+heart_failure_clinical_records_dataset,10,diabetes,0.0
+kidney-stone-dataset,1,calc,0.2142263077479797
+kidney-stone-dataset,2,gravity,0.041337032532684795
+kidney-stone-dataset,3,cond,0.007185242518059964
+kidney-stone-dataset,4,osmo,-0.03473536783134294
+kidney-stone-dataset,5,urea,-0.03635964912280687
+kidney-stone-dataset,6,ph,-0.04708978328173359
+kidney_disease,1,sg,0.13333816360088588
+kidney_disease,2,al,0.12375108113866713
+kidney_disease,3,htn_no,0.11818516557275156
+kidney_disease,4,appet_poor,0.0025088102030542013
+kidney_disease,5,bp,0.0
+kidney_disease,6,age,0.0
+kidney_disease,7,bu,0.0
+kidney_disease,8,sc,0.0
+kidney_disease,9,su,0.0
+kidney_disease,10,bgr,0.0
+messidor_features,1,2,0.15460630834231154
+messidor_features,2,8,0.032881481940060395
+messidor_features,3,7,0.024259474533000834
+messidor_features,4,9,0.016762640925341056
+messidor_features,5,6,0.012082687483582566
+messidor_features,6,12,0.00932022302789175
+messidor_features,7,3,0.007417626098425711
+messidor_features,8,0,0.0
+messidor_features,9,17,-0.00040927887857200584
+messidor_features,10,16,-0.001888448675981702
+new_model,1,Sg,0.2151848020335728
+new_model,2,Hemo,0.08178799628632108
+new_model,3,Htn,0.04833807555652696
+new_model,4,Sc,0.019984268918695158
+new_model,5,Al,0.017561671421379432
+new_model,6,Rbcc,0.004984268918695145
+new_model,7,Rbc,0.0
+new_model,8,Bp,0.0
+new_model,9,Su,0.0
+new_model,10,Pot,0.0
+processed.cleveland,1,col_11,0.028770257318235005
+processed.cleveland,2,col_12,0.00992578368823661
+processed.cleveland,3,col_2,0.005597313346850241
+processed.cleveland,4,col_0,0.0032196143588438474
+processed.cleveland,5,col_5,-0.007758650042110782
+processed.cleveland,6,col_9,-0.015033589867915153
+processed.cleveland,7,col_1,-0.01929371025734512
+processed.cleveland,8,col_8,-0.02125683799711118
+processed.cleveland,9,col_4,-0.027489260496054713
+processed.cleveland,10,col_3,-0.031900262099943975
+processed.hungarian,1,col_10,0.059755769754709795
+processed.hungarian,2,col_2,0.05583384762567887
+processed.hungarian,3,col_9,0.03924627852089202
+processed.hungarian,4,col_12,0.034630528972481776
+processed.hungarian,5,col_0,0.03060309087864772
+processed.hungarian,6,col_6,0.01733781188157779
+processed.hungarian,7,col_5,0.016636126302695398
+processed.hungarian,8,col_8,0.013385960838944388
+processed.hungarian,9,col_3,0.012840063067843932
+processed.hungarian,10,col_4,0.007465385473279596
+processed.switzerland,1,col_0,0.12763556443556442
+processed.switzerland,2,col_9,0.08985787545787548
+processed.switzerland,3,col_8,0.016975024975024965
+processed.switzerland,4,col_10,0.016071900029794785
+processed.switzerland,5,col_12,0.009265401265401263
+processed.switzerland,6,col_2,0.0046646686646687145
+processed.switzerland,7,col_1,0.0
+processed.switzerland,8,col_6,-5.5411255411241814e-05
+processed.switzerland,9,col_3,-0.000975704488747986
+processed.switzerland,10,col_11,-0.0037033855541864667
+processed.va,1,col_5,0.15066305480538228
+processed.va,2,col_2,0.12905623069740724
+processed.va,3,col_9,0.11318991173010899
+processed.va,4,col_6,0.09177591773551534
+processed.va,5,col_12,0.06980779600441742
+processed.va,6,col_0,0.06364228083577937
+processed.va,7,col_3,0.061631060494373245
+processed.va,8,col_7,0.056191721086330124
+processed.va,9,col_8,0.049601032386198715
+processed.va,10,col_10,0.03995933378552182
