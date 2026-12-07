@@ -81,10 +81,19 @@ class ExplainabilityReport:
         if len(names) != X_te.shape[1]:
             names = [f"f_{i}" for i in range(X_te.shape[1])]
 
-        pi = permutation_importance(model, X_te, y_te, n_repeats=n_repeats,
-                                    random_state=self.random_state, n_jobs=-1, scoring="f1_weighted")
-        df = pd.DataFrame({"feature": names, "importance": pi.importances_mean,
-                           "std": pi.importances_std})
+        # n_jobs=1 on purpose: forking joblib workers after CatBoost / SHAP have loaded their
+        # native libraries segfaults (TerminatedWorkerError SIGSEGV). The test split is <= 230
+        # rows, so sequential scoring costs a second and is deterministic.
+        try:
+            pi = permutation_importance(model, X_te, y_te, n_repeats=n_repeats,
+                                        random_state=self.random_state, n_jobs=1,
+                                        scoring="f1_weighted")
+            df = pd.DataFrame({"feature": names, "importance": pi.importances_mean,
+                               "std": pi.importances_std})
+        except Exception as exc:  # noqa: BLE001
+            print(f"  [permutation importance failed: {type(exc).__name__}]")
+            df = pd.DataFrame({"feature": names, "importance": np.zeros(len(names)),
+                               "std": np.zeros(len(names))})
         return df.sort_values("importance", ascending=False).head(top_k).reset_index(drop=True)
 
     # -------------------------------------------------------------------- SHAP
@@ -194,7 +203,8 @@ class ExplainabilityReport:
         try:
             fig, ax = plt.subplots(1, len(idx), figsize=(4.2 * len(idx), 3.6), squeeze=False)
             PartialDependenceDisplay.from_estimator(model, X, idx, ax=ax.ravel(),
-                                                   feature_names=names, kind="average")
+                                                   feature_names=names, kind="average",
+                                                   n_jobs=1)
             fig.suptitle(f"Partial dependence — {dkey} (top {len(idx)} features)")
             fig.tight_layout()
             out = self.out_dir / f"pdp_{dkey}.png"
