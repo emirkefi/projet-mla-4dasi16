@@ -1,0 +1,31 @@
+dataset_key,dataset,model,best_params,inner_cv_f1_macro
+archive_3__diabetes,Pima Diabetes,Voting (Soft),"{""weights"": [1, 1, 1, 1, 1]}",0.725
+archive_3__diabetes,Pima Diabetes,Stacking,"{""final_estimator__C"": 0.1}",0.7296
+archive_4__diabetes_dataset__2019,Diabetes (2019),Voting (Soft),"{""weights"": [1, 1, 1, 1, 1]}",0.7536
+archive_4__diabetes_dataset__2019,Diabetes (2019),Stacking,"{""final_estimator__C"": 0.1}",0.7773
+archive_5__kidney_disease,CKD (Full),Voting (Soft),"{""weights"": [1, 1, 1, 1, 1]}",0.9897
+archive_5__kidney_disease,CKD (Full),Stacking,"{""final_estimator__C"": 5.0}",0.9931
+archive_6__new_model,CKD (Subset),Voting (Soft),"{""weights"": [1, 1, 1, 1, 1]}",0.9829
+archive_6__new_model,CKD (Subset),Stacking,"{""final_estimator__C"": 0.1}",0.9829
+archive_7__kidney-stone-dataset,Kidney Stone,Voting (Soft),"{""weights"": [1, 1, 1, 1, 1]}",0.7921
+archive_7__kidney-stone-dataset,Kidney Stone,Stacking,"{""final_estimator__C"": 0.1}",0.7921
+dermatology__dermatology,Dermatology,Voting (Soft),"{""weights"": [1, 1, 1, 1, 1]}",0.9764
+dermatology__dermatology,Dermatology,Stacking,"{""final_estimator__C"": 0.1}",0.9803
+diabetic+retinopathy+debrecen__messidor_features,Diabetic Retinopathy,Voting (Soft),"{""weights"": [1, 1, 1, 1, 1]}",0.6991
+diabetic+retinopathy+debrecen__messidor_features,Diabetic Retinopathy,Stacking,"{""final_estimator__C"": 5.0}",0.7174
+early+stage+diabetes+risk+prediction+dataset__diabetes_data_upload,Early Diabetes Risk,Voting (Soft),"{""weights"": [1, 1, 1, 1, 1]}",0.9058
+early+stage+diabetes+risk+prediction+dataset__diabetes_data_upload,Early Diabetes Risk,Stacking,"{""final_estimator__C"": 0.1}",0.9004
+heart+disease__processed.cleveland,Heart (Cleveland),Voting (Soft),"{""weights"": [1, 2, 2, 2, 2]}",0.2659
+heart+disease__processed.cleveland,Heart (Cleveland),Stacking,"{""final_estimator__C"": 0.1}",0.3217
+heart+disease__processed.hungarian,Heart (Hungarian),Voting (Soft),"{""weights"": [1, 1, 1, 2, 2]}",0.8259
+heart+disease__processed.hungarian,Heart (Hungarian),Stacking,"{""final_estimator__C"": 1.0}",0.8282
+heart+disease__processed.switzerland,Heart (Switzerland),Voting (Soft),"{""weights"": [1, 1, 1, 1, 1]}",0.2525
+heart+disease__processed.switzerland,Heart (Switzerland),Stacking,"{""final_estimator__C"": 5.0}",0.2228
+heart+disease__processed.va,Heart (VA),Voting (Soft),"{""weights"": [1, 1, 1, 1, 1]}",0.2724
+heart+disease__processed.va,Heart (VA),Stacking,"{""final_estimator__C"": 5.0}",0.3124
+heart+failure+clinical+records__heart_failure_clinical_records_dataset,Heart Failure,Voting (Soft),"{""weights"": [1, 1, 1, 1, 1]}",0.7841
+heart+failure+clinical+records__heart_failure_clinical_records_dataset,Heart Failure,Stacking,"{""final_estimator__C"": 0.1}",0.789
+ilpd+indian+liver+patient+dataset__Indian Liver Patient Dataset (ILPD),ILPD Liver,Voting (Soft),"{""weights"": [1, 1, 1, 1, 1]}",0.61
+ilpd+indian+liver+patient+dataset__Indian Liver Patient Dataset (ILPD),ILPD Liver,Stacking,"{""final_estimator__C"": 0.1}",0.6191
+liver+disorders__bupa,BUPA Liver,Voting (Soft),"{""weights"": [1, 1, 1, 1, 1]}",0.6561
+liver+disorders__bupa,BUPA Liver,Stacking,"{""final_estimator__C"": 1.0}",0.6581
