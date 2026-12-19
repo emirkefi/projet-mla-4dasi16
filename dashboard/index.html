@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AML Clinical Classification Benchmark Dashboard</title>
+  <script src="https://cdn.plot.ly/plotly-2.32.0.min.js"></script>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #10b981;
+      --pink: #ec4899;
+      --amber: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 24px 32px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    header h1 { font-size: 1.6rem; font-weight: 700; letter-spacing: -0.02em; }
+    header p { color: var(--muted); font-size: 0.92rem; margin-top: 4px; }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+    main { max-width: 1440px; margin: 0 auto; padding: 24px 32px 64px; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+    }
+    .kpi-label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .kpi-value { font-size: 1.75rem; font-weight: 800; margin: 6px 0 2px; }
+    .kpi-sub { font-size: 0.82rem; color: var(--muted); }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }
+    .tab-btn {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 9px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { color: var(--text); border-color: var(--accent); }
+    .tab-btn.active { background: var(--accent); color: #0b1120; border-color: var(--accent); }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .card h2 { font-size: 1.15rem; font-weight: 700; }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    select, input {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 0.88rem;
+    }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+    th {
+      color: var(--muted);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      user-select: none;
+    }
+    th:hover { color: var(--accent); }
+    tr:hover td { background: rgba(56, 189, 248, 0.05); }
+    .pill {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #0b1120;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 20px; }
+    .chart { width: 100%; min-height: 400px; }
+    .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 20px; }
+    .fig-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .fig-card img { width: 100%; display: block; background: #fff; cursor: zoom-in; }
+    .fig-card .fig-cap { padding: 12px 16px; font-size: 0.88rem; color: var(--muted); font-weight: 600; }
+    .meta-strip { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 14px; color: var(--muted); font-size: 0.88rem; }
+    .meta-strip strong { color: var(--text); }
+    .lightbox {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.88);
+      z-index: 999; align-items: center; justify-content: center; padding: 24px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img { max-width: 95vw; max-height: 92vh; border-radius: 8px; background: #fff; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>AML Clinical Disease Classification — Ensemble Benchmark Dashboard</h1>
+      <p>Mahajan et al. (2024) Aligned Study · 16 Clinical Datasets × 11 Models · Leak-Free 5-Fold Stratified CV &amp; Demšar Statistical Tests</p>
+    </div>
+    <span class="badge" id="scope-badge">Loading...</span>
+  </header>
+
+  <main>
+    <section class="kpi-grid" id="kpi-grid"></section>
+
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="overview">Leaderboard &amp; Pareto</button>
+      <button class="tab-btn" data-tab="datasets">Per-Dataset Explorer</button>
+      <button class="tab-btn" data-tab="mahajan">Mahajan et al. (2024) Comparison</button>
+      <button class="tab-btn" data-tab="stats">Friedman &amp; Nemenyi Stats</button>
+      <button class="tab-btn" data-tab="gallery">Publication Figures</button>
+    </nav>
+
+    <!-- TAB 1: OVERVIEW -->
+    <section id="tab-overview" class="panel active">
+      <div class="card">
+        <div class="card-header">
+          <h2>Overall Comparative Leaderboard (5-Fold Stratified CV)</h2>
+          <div class="controls">
+            <label for="family-filter" style="color:var(--muted);font-size:0.85rem;">Family:</label>
+            <select id="family-filter"><option value="ALL">All Families</option></select>
+            <label for="sort-select" style="color:var(--muted);font-size:0.85rem;">Sort by:</label>
+            <select id="sort-select">
+              <option value="cv_acc">CV Accuracy (High → Low)</option>
+              <option value="cv_f1">CV Macro-F1 (High → Low)</option>
+              <option value="cv_auc">CV ROC-AUC (High → Low)</option>
+              <option value="rank_acc">Avg Rank Accuracy (Low → High)</option>
+              <option value="train_ms">Train Time ms (Low → High)</option>
+              <option value="infer_ms_1k">Infer Latency ms/1k (Low → High)</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Model</th>
+                <th>Family</th>
+                <th>CV Accuracy</th>
+                <th>CV Macro-F1</th>
+                <th>CV ROC-AUC</th>
+                <th>CV Bal. Acc</th>
+                <th>Avg Rank (Acc / AUC)</th>
+                <th>Mean Train (ms)</th>
+                <th>Infer (ms/1k)</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboard-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><h2>Accuracy vs. Training Time Pareto Frontier</h2></div>
+          <div id="chart-pareto" class="chart"></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h2>Mean CV Metrics by Model</h2></div>
+          <div id="chart-overview-bars" class="chart"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: PER-DATASET EXPLORER -->
+    <section id="tab-datasets" class="panel">
+      <div class="card">
+        <div class="card-header">
+          <h2>Interactive Dataset Explorer</h2>
+          <div class="controls">
+            <select id="dataset-select"></select>
+            <select id="dataset-metric">
+              <option value="acc">CV Accuracy (%)</option>
+              <option value="f1">CV Macro-F1</option>
+              <option value="auc">CV ROC-AUC</option>
+              <option value="train_ms">Training Time (ms)</option>
+            </select>
+          </div>
+        </div>
+        <div class="meta-strip" id="dataset-meta"></div>
+        <div id="chart-dataset" class="chart"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: MAHAJAN COMPARISON -->
+    <section id="tab-mahajan" class="panel">
+      <div class="card">
+        <div class="card-header">
+          <h2>Our Best CV Accuracy vs. Mahajan et al. (2024) Table 3</h2>
+        </div>
+        <div id="chart-mahajan" class="chart" style="min-height:460px;"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: STATISTICAL ANALYSIS -->
+    <section id="tab-stats" class="panel">
+      <div class="card">
+        <div class="card-header">
+          <h2>Demšar (2006) Friedman &amp; Iman–Davenport Significance Tests</h2>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Metric</th>
+                <th>Datasets (N)</th>
+                <th>Models (k)</th>
+                <th>Friedman χ²</th>
+                <th>Friedman p</th>
+                <th>Iman–Davenport F_F</th>
+                <th>Iman–Davenport p</th>
+                <th>Nemenyi CD (α=0.05)</th>
+              </tr>
+            </thead>
+            <tbody id="stats-body"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h2>Average Friedman Ranks Across 16 Datasets (Lower = Better)</h2></div>
+        <div id="chart-ranks" class="chart"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: GALLERY -->
+    <section id="tab-gallery" class="panel">
+      <div class="gallery" id="gallery-grid"></div>
+    </section>
+  </main>
+
+  <div class="lightbox" id="lightbox" onclick="this.classList.remove('open')">
+    <img id="lightbox-img" src="" alt="Enlarged figure" />
+  </div>
+
+  <script>
+    const DATA = {"n_datasets": 16, "n_models": 11, "n_evals": 176, "leaderboard": [{"model": "Stacking", "family": "Stacking", "color": "#10b981", "cv_acc": 86.5, "cv_acc_std": 11.06, "cv_f1": 0.8042, "cv_f1_std": 0.1738, "cv_auc": 0.8712, "cv_bacc": 0.8054, "rank_acc": 3.44, "rank_f1": 4.66, "rank_auc": 2.84, "train_ms": 1627.9, "infer_ms_1k": 307.0}, {"model": "Voting (Soft)", "family": "Voting", "color": "#ec4899", "cv_acc": 86.45, "cv_acc_std": 10.69, "cv_f1": 0.8174, "cv_f1_std": 0.1526, "cv_auc": 0.8785, "cv_bacc": 0.8158, "rank_acc": 4.62, "rank_f1": 4.66, "rank_auc": 2.94, "train_ms": 452.2, "infer_ms_1k": 241.98}, {"model": "CatBoost", "family": "Gradient Boosting", "color": "#3b82f6", "cv_acc": 86.22, "cv_acc_std": 10.82, "cv_f1": 0.8155, "cv_f1_std": 0.151, "cv_auc": 0.8743, "cv_bacc": 0.814, "rank_acc": 5.16, "rank_f1": 5.34, "rank_auc": 5.06, "train_ms": 185.9, "infer_ms_1k": 8.51}, {"model": "Random Forest", "family": "Bagging", "color": "#06b6d4", "cv_acc": 86.21, "cv_acc_std": 11.3, "cv_f1": 0.8149, "cv_f1_std": 0.151, "cv_auc": 0.8745, "cv_bacc": 0.8118, "rank_acc": 4.53, "rank_f1": 4.75, "rank_auc": 4.81, "train_ms": 132.4, "infer_ms_1k": 105.47}, {"model": "Extra Trees", "family": "Bagging", "color": "#06b6d4", "cv_acc": 86.14, "cv_acc_std": 11.27, "cv_f1": 0.8121, "cv_f1_std": 0.1624, "cv_auc": 0.8745, "cv_bacc": 0.8088, "rank_acc": 4.0, "rank_f1": 4.25, "rank_auc": 4.16, "train_ms": 96.0, "infer_ms_1k": 112.44}, {"model": "LightGBM", "family": "Gradient Boosting", "color": "#3b82f6", "cv_acc": 86.03, "cv_acc_std": 11.15, "cv_f1": 0.8145, "cv_f1_std": 0.1538, "cv_auc": 0.8673, "cv_bacc": 0.8136, "rank_acc": 5.44, "rank_f1": 5.0, "rank_auc": 6.16, "train_ms": 27.3, "infer_ms_1k": 17.49}, {"model": "GBM", "family": "Classic Boosting", "color": "#f59e0b", "cv_acc": 85.63, "cv_acc_std": 11.15, "cv_f1": 0.8115, "cv_f1_std": 0.1547, "cv_auc": 0.8742, "cv_bacc": 0.811, "rank_acc": 6.28, "rank_f1": 6.0, "rank_auc": 5.66, "train_ms": 206.1, "infer_ms_1k": 10.71}, {"model": "XGBoost", "family": "Gradient Boosting", "color": "#3b82f6", "cv_acc": 85.52, "cv_acc_std": 11.58, "cv_f1": 0.8047, "cv_f1_std": 0.1654, "cv_auc": 0.8693, "cv_bacc": 0.8038, "rank_acc": 6.25, "rank_f1": 6.72, "rank_auc": 6.91, "train_ms": 33.4, "infer_ms_1k": 9.41}, {"model": "Bagging", "family": "Bagging", "color": "#06b6d4", "cv_acc": 85.03, "cv_acc_std": 11.6, "cv_f1": 0.8034, "cv_f1_std": 0.1578, "cv_auc": 0.8642, "cv_bacc": 0.8033, "rank_acc": 7.44, "rank_f1": 7.09, "rank_auc": 8.59, "train_ms": 187.2, "infer_ms_1k": 141.2}, {"model": "AdaBoost", "family": "Classic Boosting", "color": "#f59e0b", "cv_acc": 82.84, "cv_acc_std": 11.4, "cv_f1": 0.7771, "cv_f1_std": 0.1504, "cv_auc": 0.8546, "cv_bacc": 0.7772, "rank_acc": 8.0, "rank_f1": 7.28, "rank_auc": 8.5, "train_ms": 142.9, "infer_ms_1k": 141.61}, {"model": "Decision Tree", "family": "Baseline Tree", "color": "#94a3b8", "cv_acc": 81.88, "cv_acc_std": 12.98, "cv_f1": 0.7779, "cv_f1_std": 0.1564, "cv_auc": 0.806, "cv_bacc": 0.7815, "rank_acc": 10.84, "rank_f1": 10.25, "rank_auc": 10.38, "train_ms": 1.3, "infer_ms_1k": 1.5}], "datasets": ["BUPA Liver", "CKD (Full)", "CKD (Subset)", "COVID-19 Liver", "Dermatology", "Diabetes (2019)", "Diabetic Retinopathy", "Early Diabetes Risk", "Heart (Cleveland)", "Heart (Hungarian)", "Heart (Switzerland)", "Heart (VA)", "Heart Failure", "ILPD Liver", "Kidney Stone", "Pima Diabetes"], "per_dataset": {"BUPA Liver": {"n_samples": 345, "n_features": 6, "n_classes": 2, "imbalance_ratio": 1.38, "mahajan_ref": 82.0, "models": [{"model": "CatBoost", "family": "Gradient Boosting", "color": "#3b82f6", "acc": 73.62, "f1": 0.7217, "auc": 0.7547, "bacc": 0.7203, "train_ms": 121.5, "infer_ms_1k": 6.41}, {"model": "Bagging", "family": "Bagging", "color": "#06b6d4", "acc": 73.04, "f1": 0.717, "auc": 0.7543, "bacc": 0.7153, "train_ms": 145.8, "infer_ms_1k": 123.13}, {"model": "Random Forest", "family": "Bagging", "color": "#06b6d4", "acc": 72.75, "f1": 0.7101, "auc": 0.762, "bacc": 0.7081, "train_ms": 124.5, "infer_ms_1k": 100.05}, {"model": "AdaBoost", "family": "Classic Boosting", "color": "#f59e0b", "acc": 71.88, "f1": 0.705, "auc": 0.7591, "bacc": 0.7044, "train_ms": 113.3, "infer_ms_1k": 120.32}, {"model": "Voting (Soft)", "family": "Voting", "color": "#ec4899", "acc": 71.3, "f1": 0.6974, "auc": 0.7734, "bacc": 0.6966, "train_ms": 293.0, "infer_ms_1k": 242.47}, {"model": "Stacking", "family": "Stacking", "color": "#10b981", "acc": 71.01, "f1": 0.6901, "auc": 0.7766, "bacc": 0.6893, "train_ms": 1316.9, "infer_ms_1k": 208.38}, {"model": "LightGBM", "family": "Gradient Boosting", "color": "#3b82f6", "acc": 71.01, "f1": 0.6945, "auc": 0.7631, "bacc": 0.6941, "train_ms": 16.1, "infer_ms_1k": 13.66}, {"model": "GBM", "family": "Classic Boosting", "color": "#f59e0b", "acc": 70.43, "f1": 0.6895, "auc": 0.764, "bacc": 0.6891, "train_ms": 117.8, "infer_ms_1k": 7.16}, {"model": "XGBoost", "family": "Gradient Boosting", "color": "#3b82f6", "acc": 69.86, "f1": 0.6812, "auc": 0.7721, "bacc": 0.6812, "train_ms": 19.3, "infer_ms_1k": 6.93}, {"model": "Extra Trees", "family": "Bagging", "color": "#06b6d4", "acc": 69.57, "f1": 0.6745, "auc": 0.7608, "bacc": 0.673, "train_ms": 93.5, "infer_ms_1k": 113.57}, {"model": "Decision Tree", "family": "Baseline Tree", "color": "#94a3b8", "acc": 62.9, "f1": 0.6204, "auc": 0.6387, "bacc": 0.6212, "train_ms": 0.8, "infer_ms_1k": 1.47}]}, "CKD (Full)": {"n_samples": 400, "n_features": 34, "n_classes": 2, "imbalance_ratio": 1.67, "mahajan_ref": 100.0, "models": [{"model": "Extra Trees", "family": "Bagging", "color": "#06b6d4", "acc": 100.0, "f1": 1.0, "auc": 1.0, "bacc": 1.0, "train_ms": 79.8, "infer_ms_1k": 74.59}, {"model": "Stacking", "family": "Stacking", "color": "#10b981", "acc": 99.5, "f1": 0.9947, "auc": 1.0, "bacc": 0.996, "train_ms": 1618.8, "infer_ms_1k": 229.22}, {"model": "Random Forest", "family": "Bagging", "color": "#06b6d4", "acc": 99.25, "f1": 0.9921, "auc": 1.0, "bacc": 0.994, "train_ms": 112.5, "infer_ms_1k": 73.76}, {"model": "GBM", "family": "Classic Boosting", "color": "#f59e0b", "acc": 99.0, "f1": 0.9894, "auc": 0.9997, "bacc": 0.992, "train_ms": 187.9, "infer_ms_1k": 5.95}, {"model": "Bagging", "family": "Bagging", "color": "#06b6d4", "acc": 99.0, "f1": 0.9894, "auc": 0.9996, "bacc": 0.992, "train_ms": 149.9, "infer_ms_1k": 105.77}, {"model": "LightGBM", "family": "Gradient Boosting", "color": "#3b82f6", "acc": 99.0, "f1": 0.9894, "auc": 0.9999, "bacc": 0.992, "train_ms": 23.0, "infer_ms_1k": 10.56}, {"model": "XGBoost", "family": "Gradient Boosting", "color": "#3b82f6", "acc": 99.0, "f1": 0.9894, "auc": 0.9997, "bacc": 0.992, "train_ms": 20.1, "infer_ms_1k": 6.81}, {"model": "Voting (Soft)", "family": "Voting", "color": "#ec4899", "acc": 99.0, "f1": 0.9894, "auc": 1.0, "bacc": 0.992, "train_ms": 393.2, "infer_ms_1k": 182.08}, {"model": "AdaBoost", "family": "Classic Boosting", "color": "#f59e0b", "acc": 99.0, "f1": 0.9894, "auc": 0.9999, "bacc": 0.992, "train_ms": 153.8, "infer_ms_1k": 109.13}, {"model": "CatBoost", "family": "Gradient Boosting", "color": "#3b82f6", "acc": 98.75, "f1": 0.9868, "auc": 0.9999, "bacc": 0.99, "train_ms": 208.5, "infer_ms_1k": 9.3}, {"model": "Decision Tree", "family": "Baseline Tree", "color": "#94a3b8", "acc": 97.5, "f1": 0.9733, "auc": 0.9849, "bacc": 0.972, "train_ms": 1.0, "infer_ms_1k": 1.08}]}, "CKD (Subset)": {"n_samples": 400, "n_features": 13, "n_classes": 2, "imbalance_ratio": 1.67, "mahajan_ref": 100.0, "models": [{"model": "Extra Trees", "family": "Bagging", "color": "#06b6d4", "acc": 99.5, "f1": 0.9947, "auc": 1.0, "bacc": 0.996, "train_ms": 79.6, "infer_ms_1k": 80.78}, {"model": "LightGBM", "family": "Gradient Boosting", "color": "#3b82f6", "acc": 99.25, "f1": 0.992, "auc": 1.0, "bacc": 0.9927, "train_ms": 19.1, "infer_ms_1k": 15.19}, {"model": "CatBoost", "family": "Gradient Boosting", "color": "#3b82f6", "acc": 99.0, "f1": 0.9893, "auc": 1.0, "bacc": 0.9893, "train_ms": 100.1, "infer_ms_1k": 5.6}, {"model": "GBM", "family": "Classic Boosting", "color": "#f59e0b", "acc": 98.75, "f1": 0.9866, "auc": 0.9989, "bacc": 0.986, "train_ms": 141.4, "infer_ms_1k": 7.26}, {"model": "Voting (Soft)", "family": "Voting", "color": "#ec4899", "acc": 98.75, "f1": 0.9866, "auc": 1.0, "bacc": 0.986, "train_ms": 281.6, "infer_ms_1k": 167.64}, {"model": "Random Forest", "family": "Bagging", "color": "#06b6d4", "acc": 98.75, "f1": 0.9865, "auc": 1.0, "bacc": 0.9847, "train_ms": 112.0, "infer_ms_1k": 73.34}, {"model": "XGBoost", "family": "Gradient Boosting", "color": "#3b82f6", "acc": 98.75, "f1": 0.9866, "auc": 0.9996, "bacc": 0.986, "train_ms": 27.4, "infer_ms_1k": 10.98}, {"model": "Stacking", "family": "Stacking", "color": "#10b981", "acc": 98.75, "f1": 0.9866, "auc": 1.0, "bacc": 0.986, "train_ms": 1242.3, "infer_ms_1k": 152.18}, {"model": "Bagging", "family": "Bagging", "color": "#06b6d4", "acc": 98.5, "f1": 0.9839, "auc": 0.9923, "bacc": 0.9827, "train_ms": 136.8, "infer_ms_1k": 102.7}, {"model": "AdaBoost", "family": "Classic Boosting", "color": "#f59e0b", "acc": 98.25, "f1": 0.9813, "auc": 0.9992, "bacc": 0.982, "train_ms": 126.2, "infer_ms_1k": 106.83}, {"model": "Decision Tree", "family": "Baseline Tree", "color": "#94a3b8", "acc": 97.75, "f1": 0.9761, "auc": 0.9837, "bacc": 0.978, "train_ms": 0.8, "infer_ms_1k": 1.13}]}, "COVID-19 Liver": {"n_samples": 450, "n_features": 65, "n_classes": 2, "imbalance_ratio": 2.21, "mahajan_ref": 100.0, "models": [{"model": "Extra Trees", "family": "Bagging", "color": "#06b6d4", "acc": 99.56, "f1": 0.9948, "auc": 0.9999, "bacc": 0.9948, "train_ms": 83.2, "infer_ms_1k": 70.98}, {"model": "Random Forest", "family": "Bagging", "color": "#06b6d4", "acc": 99.33, "f1": 0.9922, "auc": 0.9999, "bacc": 0.9932, "train_ms": 116.3, "infer_ms_1k": 66.36}, {"model": "Bagging", "family": "Bagging", "color": "#06b6d4", "acc": 99.33, "f1": 0.9922, "auc": 0.9963, "bacc": 0.9932, "train_ms": 165.1, "infer_ms_1k": 95.24}, {"model": "Stacking", "family": "Stacking", "color": "#10b981", "acc": 99.33, "f1": 0.9922, "auc": 0.9999, "bacc": 0.9932, "train_ms": 1710.4, "infer_ms_1k": 173.61}, {"model": "XGBoost", "family": "Gradient Boosting", "color": "#3b82f6", "acc": 99.33, "f1": 0.9922, "auc": 0.9978, "bacc": 0.9932, "train_ms": 29.0, "infer_ms_1k": 7.0}, {"model": "AdaBoost", "family": "Classic Boosting", "color": "#f59e0b", "acc": 99.33, "f1": 0.9922, "auc": 0.9985, "bacc": 0.9932, "train_ms": 166.5, "infer_ms_1k": 99.23}, {"model": "CatBoost", "family": "Gradient Boosting", "color": "#3b82f6", "acc": 99.11, "f1": 0.9897, "auc": 0.9994, "bacc": 0.9916, "train_ms": 371.2, "infer_ms_1k": 7.29}, {"model": "GBM", "family": "Classic Boosting", "color": "#f59e0b", "acc": 99.11, "f1": 0.9897, "auc": 0.9995, "bacc": 0.9916, "train_ms": 213.0, "infer_ms_1k": 8.04}, {"model": "LightGBM", "family": "Gradient Boosting", "color": "#3b82f6", "acc": 99.11, "f1": 0.9897, "auc": 0.9997, "bacc": 0.9916, "train_ms": 33.7, "infer_ms_1k": 14.49}, {"model": "Voting (Soft)", "family": "Voting", "color": "#ec4899", "acc": 99.11, "f1": 0.9897, "auc": 0.9999, "bacc": 0.9916, "train_ms": 496.4, "infer_ms_1k": 143.08}, {"model": "Decision Tree", "family": "Baseline Tree", "color": "#94a3b8", "acc": 98.44, "f1": 0.982, "auc": 0.9896, "bacc": 0.9868, "train_ms": 1.4, "infer_ms_1k": 1.21}]}, "Dermatology": {"n_samples": 366, "n_features": 34, "n_classes": 6, "imbalance_ratio": 5.6, "mahajan_ref": 97.0, "models": [{"model": "Extra Trees", "family": "Bagging", "color": "#06b6d4", "acc": 98.63, "f1": 0.9846, "auc": 0.9997, "bacc": 0.985, "train_ms": 93.3, "infer_ms_1k": 98.33}, {"model": "CatBoost", "family": "Gradient Boosting", "color": "#3b82f6", "acc": 98.36, "f1": 0.9813, "auc": 0.9992, "bacc": 0.9802, "train_ms": 184.4, "infer_ms_1k": 6.4}, {"model": "Stacking", "family": "Stacking", "color": "#10b981", "acc": 98.09, "f1": 0.9765, "auc": 0.9994, "bacc": 0.9784, "train_ms": 1833.0, "infer_ms_1k": 263.68}, {"model": "Voting (Soft)", "family": "Voting", "color": "#ec4899", "acc": 97.81, "f1": 0.9735, "auc": 0.9996, "bacc": 0.9756, "train_ms": 490.7, "infer_ms_1k": 215.97}, {"model": "LightGBM", "family": "Gradient Boosting", "color": "#3b82f6", "acc": 97.81, "f1": 0.9738, "auc": 0.9995, "bacc": 0.9765, "train_ms": 93.5, "infer_ms_1k": 49.21}, {"model": "Random Forest", "family": "Bagging", "color": "#06b6d4", "acc": 97.81, "f1": 0.9737, "auc": 0.9995, "bacc": 0.9691, "train_ms": 120.4, "infer_ms_1k": 85.07}, {"model": "GBM", "family": "Classic Boosting", "color": "#f59e0b", "acc": 97.54, "f1": 0.9701, "auc": 0.9996, "bacc": 0.9722, "train_ms": 791.1, "infer_ms_1k": 34.91}, {"model": "XGBoost", "family": "Gradient Boosting", "color": "#3b82f6", "acc": 97.26, "f1": 0.9696, "auc": 0.9989, "bacc": 0.9695, "train_ms": 58.9, "infer_ms_1k": 14.24}, {"model": "Bagging", "family": "Bagging", "color": "#06b6d4", "acc": 96.44, "f1": 0.9565, "auc": 0.9964, "bacc": 0.9492, "train_ms": 145.1, "infer_ms_1k": 115.67}, {"model": "Decision Tree", "family": "Baseline Tree", "color": "#94a3b8", "acc": 92.88, "f1": 0.9144, "auc": 0.9634, "bacc": 0.9044, "train_ms": 0.8, "infer_ms_1k": 1.24}, {"model": "AdaBoost", "family": "Classic Boosting", "color": "#f59e0b", "acc": 70.77, "f1": 0.575, "auc": 0.9419, "bacc": 0.6046, "train_ms": 133.3, "infer_ms_1k": 115.94}]}, "Diabetes (2019)": {"n_samples": 951, "n_features": 39, "n_classes": 2, "imbalance_ratio": 2.58, "mahajan_ref": 97.0, "models": [{"model": "Random Forest", "family": "Bagging", "color": "#06b6d4", "acc": 96.42, "f1": 0.9546, "auc": 0.9835, "bacc": 0.9463, "train_ms": 146.4, "infer_ms_1k": 41.49}, {"model": "Bagging", "family": "Bagging", "color": "#06b6d4", "acc": 96.32, "f1": 0.9534, "auc": 0.9835, "bacc": 0.9467, "train_ms": 228.2, "infer_ms_1k": 55.14}, {"model": "Extra Trees", "family": "Bagging", "color": "#06b6d4", "acc": 96.32, "f1": 0.9528, "auc": 0.9661, "bacc": 0.941, "train_ms": 123.9, "infer_ms_1k": 45.48}, {"model": "LightGBM", "family": "Gradient Boosting", "color": "#3b82f6", "acc": 96.32, "f1": 0.9534, "auc": 0.9886, "bacc": 0.9467, "train_ms": 27.9, "infer_ms_1k": 9.66}, {"model": "XGBoost", "family": "Gradient Boosting", "color": "#3b82f6", "acc": 96.32, "f1": 0.9529, "auc": 0.987, "bacc": 0.9421, "train_ms": 46.0, "infer_ms_1k": 5.49}, {"model": "Voting (Soft)", "family": "Voting", "color": "#ec4899", "acc": 96.21, "f1": 0.9514, "auc": 0.988, "bacc": 0.9391, "train_ms": 582.8, "infer_ms_1k": 103.52}, {"model": "Stacking", "family": "Stacking", "color": "#10b981", "acc": 96.21, "f1": 0.9517, "auc": 0.988, "bacc": 0.9436, "train_ms": 1859.7, "infer_ms_1k": 173.19}, {"model": "GBM", "family": "Classic Boosting", "color": "#f59e0b", "acc": 95.9, "f1": 0.948, "auc": 0.9857, "bacc": 0.9415, "train_ms": 206.6, "infer_ms_1k": 5.7}, {"model": "CatBoost", "family": "Gradient Boosting", "color": "#3b82f6", "acc": 95.16, "f1": 0.9383, "auc": 0.9853, "bacc": 0.9284, "train_ms": 182.3, "infer_ms_1k": 3.89}, {"model": "Decision Tree", "family": "Baseline Tree", "color": "#94a3b8", "acc": 94.42, "f1": 0.928, "auc": 0.9635, "bacc": 0.9151, "train_ms": 1.6, "infer_ms_1k": 0.55}, {"model": "AdaBoost", "family": "Classic Boosting", "color": "#f59e0b", "acc": 91.8, "f1": 0.8959, "auc": 0.9703, "bacc": 0.8867, "train_ms": 167.9, "infer_ms_1k": 47.82}]}, "Diabetic Retinopathy": {"n_samples": 1151, "n_features": 19, "n_classes": 2, "imbalance_ratio": 1.13, "mahajan_ref": 72.0, "models": [{"model": "Voting (Soft)", "family": "Voting", "color": "#ec4899", "acc": 71.15, "f1": 0.7112, "auc": 0.7795, "bacc": 0.7127, "train_ms": 801.4, "infer_ms_1k": 95.86}, {"model": "Stacking", "family": "Stacking", "color": "#10b981", "acc": 70.8, "f1": 0.7074, "auc": 0.7807, "bacc": 0.7082, "train_ms": 3205.2, "infer_ms_1k": 93.37}, {"model": "GBM", "family": "Classic Boosting", "color": "#f59e0b", "acc": 70.63, "f1": 0.7055, "auc": 0.7835, "bacc": 0.7065, "train_ms": 467.6, "infer_ms_1k": 5.05}, {"model": "XGBoost", "family": "Gradient Boosting", "color": "#3b82f6", "acc": 70.28, "f1": 0.7024, "auc": 0.7716, "bacc": 0.7034, "train_ms": 113.5, "infer_ms_1k": 5.02}, {"model": "CatBoost", "family": "Gradient Boosting", "color": "#3b82f6", "acc": 69.76, "f1": 0.697, "auc": 0.7701, "bacc": 0.6983, "train_ms": 267.2, "infer_ms_1k": 2.32}, {"model": "LightGBM", "family": "Gradient Boosting", "color": "#3b82f6", "acc": 69.67, "f1": 0.6961, "auc": 0.7755, "bacc": 0.6969, "train_ms": 62.7, "infer_ms_1k": 10.24}, {"model": "Extra Trees", "family": "Bagging", "color": "#06b6d4", "acc": 69.59, "f1": 0.6954, "auc": 0.7707, "bacc": 0.6973, "train_ms": 174.3, "infer_ms_1k": 57.48}, {"model": "Bagging", "family": "Bagging", "color": "#06b6d4", "acc": 67.94, "f1": 0.679, "auc": 0.7542, "bacc": 0.6817, "train_ms": 624.0, "infer_ms_1k": 46.05}, {"model": "Random Forest", "family": "Bagging", "color": "#06b6d4", "acc": 67.85, "f1": 0.678, "auc": 0.7558, "bacc": 0.6794, "train_ms": 293.3, "infer_ms_1k": 41.65}, {"model": "AdaBoost", "family": "Classic Boosting", "color": "#f59e0b", "acc": 66.72, "f1": 0.6662, "auc": 0.7418, "bacc": 0.6677, "train_ms": 320.1, "infer_ms_1k": 39.98}, {"model": "Decision Tree", "family": "Baseline Tree", "color": "#94a3b8", "acc": 63.07, "f1": 0.6286, "auc": 0.6617, "bacc": 0.6332, "train_ms": 5.6, "infer_ms_1k": 0.54}]}, "Early Diabetes Risk": {"n_samples": 520, "n_features": 31, "n_classes": 2, "imbalance_ratio": 1.6, "mahajan_ref": 99.0, "models": [{"model": "Stacking", "family": "Stacking", "color": "#10b981", "acc": 98.65, "f1": 0.9858, "auc": 0.999, "bacc": 0.9853, "train_ms": 1510.5, "infer_ms_1k": 228.25}, {"model": "Extra Trees", "family": "Bagging", "color": "#06b6d4", "acc": 98.27, "f1": 0.9817, "auc": 0.9988, "bacc": 0.9822, "train_ms": 90.7, "infer_ms_1k": 62.63}, {"model": "Random Forest", "family": "Bagging", "color": "#06b6d4", "acc": 97.88, "f1": 0.9778, "auc": 0.9985, "bacc": 0.9791, "train_ms": 113.8, "infer_ms_1k": 59.49}, {"model": "GBM", "family": "Classic Boosting", "color": "#f59e0b", "acc": 97.88, "f1": 0.9777, "auc": 0.9974, "bacc": 0.9791, "train_ms": 146.8, "infer_ms_1k": 7.96}, {"model": "LightGBM", "family": "Gradient Boosting", "color": "#3b82f6", "acc": 97.88, "f1": 0.9777, "auc": 0.9973, "bacc": 0.9791, "train_ms": 22.5, "infer_ms_1k": 11.2}, {"model": "CatBoost", "family": "Gradient Boosting", "color": "#3b82f6", "acc": 97.69, "f1": 0.9757, "auc": 0.9985, "bacc": 0.9766, "train_ms": 211.6, "infer_ms_1k": 7.91}, {"model": "XGBoost", "family": "Gradient Boosting", "color": "#3b82f6", "acc": 97.5, "f1": 0.9737, "auc": 0.9961, "bacc": 0.9759, "train_ms": 17.9, "infer_ms_1k": 4.98}, {"model": "Voting (Soft)", "family": "Voting", "color": "#ec4899", "acc": 97.5, "f1": 0.9737, "auc": 0.9989, "bacc": 0.9759, "train_ms": 461.4, "infer_ms_1k": 165.86}, {"model": "Bagging", "family": "Bagging", "color": "#06b6d4", "acc": 97.31, "f1": 0.9717, "auc": 0.9955, "bacc": 0.9734, "train_ms": 150.1, "infer_ms_1k": 85.09}, {"model": "Decision Tree", "family": "Baseline Tree", "color": "#94a3b8", "acc": 96.35, "f1": 0.9615, "auc": 0.9729, "bacc": 0.9628, "train_ms": 0.9, "infer_ms_1k": 0.86}, {"model": "AdaBoost", "family": "Classic Boosting", "color": "#f59e0b", "acc": 96.35, "f1": 0.9617, "auc": 0.9902, "bacc": 0.9656, "train_ms": 128.5, "infer_ms_1k": 84.16}]}, "Heart (Cleveland)": {"n_samples": 303, "n_features": 13, "n_classes": 2, "imbalance_ratio": 1.18, "mahajan_ref": 89.0, "models": [{"model": "XGBoost", "family": "Gradient Boosting", "color": "#3b82f6", "acc": 83.84, "f1": 0.8364, "auc": 0.898, "bacc": 0.8354, "train_ms": 40.5, "infer_ms_1k": 7.81}, {"model": "Voting (Soft)", "family": "Voting", "color": "#ec4899", "acc": 83.83, "f1": 0.8367, "auc": 0.91, "bacc": 0.8365, "train_ms": 356.0, "infer_ms_1k": 222.54}, {"model": "Stacking", "family": "Stacking", "color": "#10b981", "acc": 82.84, "f1": 0.8267, "auc": 0.9123, "bacc": 0.8263, "train_ms": 1602.8, "infer_ms_1k": 248.04}, {"model": "Random Forest", "family": "Bagging", "color": "#06b6d4", "acc": 82.51, "f1": 0.823, "auc": 0.9128, "bacc": 0.8222, "train_ms": 113.8, "infer_ms_1k": 104.56}, {"model": "CatBoost", "family": "Gradient Boosting", "color": "#3b82f6", "acc": 81.85, "f1": 0.8168, "auc": 0.9002, "bacc": 0.8171, "train_ms": 197.1, "infer_ms_1k": 7.53}, {"model": "Extra Trees", "family": "Bagging", "color": "#06b6d4", "acc": 81.84, "f1": 0.8168, "auc": 0.9164, "bacc": 0.8171, "train_ms": 86.2, "infer_ms_1k": 103.68}, {"model": "LightGBM", "family": "Gradient Boosting", "color": "#3b82f6", "acc": 81.52, "f1": 0.8131, "auc": 0.892, "bacc": 0.8124, "train_ms": 17.9, "infer_ms_1k": 14.48}, {"model": "Bagging", "family": "Bagging", "color": "#06b6d4", "acc": 81.17, "f1": 0.8097, "auc": 0.892, "bacc": 0.8087, "train_ms": 140.8, "infer_ms_1k": 139.19}, {"model": "GBM", "family": "Classic Boosting", "color": "#f59e0b", "acc": 79.87, "f1": 0.7961, "auc": 0.8902, "bacc": 0.7954, "train_ms": 122.4, "infer_ms_1k": 8.25}, {"model": "AdaBoost", "family": "Classic Boosting", "color": "#f59e0b", "acc": 78.54, "f1": 0.7827, "auc": 0.8783, "bacc": 0.7824, "train_ms": 115.9, "infer_ms_1k": 138.3}, {"model": "Decision Tree", "family": "Baseline Tree", "color": "#94a3b8", "acc": 77.54, "f1": 0.7723, "auc": 0.7939, "bacc": 0.7714, "train_ms": 0.8, "infer_ms_1k": 1.43}]}, "Heart (Hungarian)": {"n_samples": 294, "n_features": 12, "n_classes": 2, "imbalance_ratio": 1.77, "mahajan_ref": 89.0, "models": [{"model": "GBM", "family": "Classic Boosting", "color": "#f59e0b", "acc": 84.03, "f1": 0.8242, "auc": 0.8871, "bacc": 0.819, "train_ms": 120.3, "infer_ms_1k": 8.94}, {"model": "Extra Trees", "family": "Bagging", "color": "#06b6d4", "acc": 83.0, "f1": 0.8094, "auc": 0.8943, "bacc": 0.8008, "train_ms": 84.5, "infer_ms_1k": 107.64}, {"model": "AdaBoost", "family": "Classic Boosting", "color": "#f59e0b", "acc": 82.67, "f1": 0.8092, "auc": 0.8825, "bacc": 0.8023, "train_ms": 117.9, "infer_ms_1k": 144.41}, {"model": "CatBoost", "family": "Gradient Boosting", "color": "#3b82f6", "acc": 82.66, "f1": 0.8044, "auc": 0.8841, "bacc": 0.7941, "train_ms": 93.9, "infer_ms_1k": 7.38}, {"model": "Stacking", "family": "Stacking", "color": "#10b981", "acc": 82.65, "f1": 0.8044, "auc": 0.8985, "bacc": 0.7942, "train_ms": 1615.0, "infer_ms_1k": 278.19}, {"model": "Voting (Soft)", "family": "Voting", "color": "#ec4899", "acc": 82.31, "f1": 0.801, "auc": 0.897, "bacc": 0.7934, "train_ms": 490.4, "infer_ms_1k": 238.4}, {"model": "LightGBM", "family": "Gradient Boosting", "color": "#3b82f6", "acc": 82.31, "f1": 0.8037, "auc": 0.8826, "bacc": 0.7975, "train_ms": 16.5, "infer_ms_1k": 14.22}, {"model": "Random Forest", "family": "Bagging", "color": "#06b6d4", "acc": 81.96, "f1": 0.799, "auc": 0.8834, "bacc": 0.793, "train_ms": 114.6, "infer_ms_1k": 104.17}, {"model": "Bagging", "family": "Bagging", "color": "#06b6d4", "acc": 81.29, "f1": 0.7932, "auc": 0.8841, "bacc": 0.788, "train_ms": 139.3, "infer_ms_1k": 141.21}, {"model": "XGBoost", "family": "Gradient Boosting", "color": "#3b82f6", "acc": 80.96, "f1": 0.788, "auc": 0.8705, "bacc": 0.7824, "train_ms": 23.0, "infer_ms_1k": 8.18}, {"model": "Decision Tree", "family": "Baseline Tree", "color": "#94a3b8", "acc": 77.88, "f1": 0.7598, "auc": 0.7746, "bacc": 0.7595, "train_ms": 0.8, "infer_ms_1k": 1.53}]}, "Heart (Switzerland)": {"n_samples": 123, "n_features": 12, "n_classes": 2, "imbalance_ratio": 14.38, "mahajan_ref": 96.0, "models": [{"model": "Random Forest", "family": "Bagging", "color": "#06b6d4", "acc": 94.33, "f1": 0.552, "auc": 0.6391, "bacc": 0.55, "train_ms": 100.8, "infer_ms_1k": 227.62}, {"model": "Stacking", "family": "Stacking", "color": "#10b981", "acc": 93.53, "f1": 0.4832, "auc": 0.4739, "bacc": 0.5, "train_ms": 1258.2, "infer_ms_1k": 603.62}, {"model": "XGBoost", "family": "Gradient Boosting", "color": "#3b82f6", "acc": 91.9, "f1": 0.4788, "auc": 0.6043, "bacc": 0.4913, "train_ms": 10.7, "infer_ms_1k": 13.52}, {"model": "CatBoost", "family": "Gradient Boosting", "color": "#3b82f6", "acc": 91.9, "f1": 0.5185, "auc": 0.6174, "bacc": 0.537, "train_ms": 229.9, "infer_ms_1k": 18.5}, {"model": "Bagging", "family": "Bagging", "color": "#06b6d4", "acc": 91.07, "f1": 0.5163, "auc": 0.6087, "bacc": 0.5326, "train_ms": 110.0, "infer_ms_1k": 313.2}, {"model": "Voting (Soft)", "family": "Voting", "color": "#ec4899", "acc": 91.07, "f1": 0.5163, "auc": 0.6174, "bacc": 0.5326, "train_ms": 263.4, "infer_ms_1k": 539.95}, {"model": "LightGBM", "family": "Gradient Boosting", "color": "#3b82f6", "acc": 91.07, "f1": 0.5162, "auc": 0.5565, "bacc": 0.5326, "train_ms": 11.8, "infer_ms_1k": 25.9}, {"model": "AdaBoost", "family": "Classic Boosting", "color": "#f59e0b", "acc": 91.03, "f1": 0.5827, "auc": 0.5609, "bacc": 0.5783, "train_ms": 104.3, "infer_ms_1k": 327.7}, {"model": "Extra Trees", "family": "Bagging", "color": "#06b6d4", "acc": 89.43, "f1": 0.472, "auc": 0.5978, "bacc": 0.4783, "train_ms": 74.3, "infer_ms_1k": 241.84}, {"model": "GBM", "family": "Classic Boosting", "color": "#f59e0b", "acc": 89.43, "f1": 0.5118, "auc": 0.6739, "bacc": 0.5239, "train_ms": 82.8, "infer_ms_1k": 14.78}, {"model": "Decision Tree", "family": "Baseline Tree", "color": "#94a3b8", "acc": 86.93, "f1": 0.5772, "auc": 0.6652, "bacc": 0.6522, "train_ms": 0.5, "infer_ms_1k": 3.25}]}, "Heart (VA)": {"n_samples": 200, "n_features": 12, "n_classes": 2, "imbalance_ratio": 2.92, "mahajan_ref": null, "models": [{"model": "CatBoost", "family": "Gradient Boosting", "color": "#3b82f6", "acc": 80.0, "f1": 0.6902, "auc": 0.6842, "bacc": 0.6737, "train_ms": 187.1, "infer_ms_1k": 11.39}, {"model": "Extra Trees", "family": "Bagging", "color": "#06b6d4", "acc": 79.0, "f1": 0.6602, "auc": 0.6881, "bacc": 0.6481, "train_ms": 82.0, "infer_ms_1k": 157.7}, {"model": "LightGBM", "family": "Gradient Boosting", "color": "#3b82f6", "acc": 79.0, "f1": 0.6703, "auc": 0.6632, "bacc": 0.6586, "train_ms": 14.8, "infer_ms_1k": 17.93}, {"model": "Voting (Soft)", "family": "Voting", "color": "#ec4899", "acc": 79.0, "f1": 0.6609, "auc": 0.6821, "bacc": 0.6462, "train_ms": 487.4, "infer_ms_1k": 324.31}, {"model": "Random Forest", "family": "Bagging", "color": "#06b6d4", "acc": 78.5, "f1": 0.6559, "auc": 0.6775, "bacc": 0.6438, "train_ms": 111.2, "infer_ms_1k": 155.13}, {"model": "Stacking", "family": "Stacking", "color": "#10b981", "acc": 76.5, "f1": 0.5257, "auc": 0.6906, "bacc": 0.5523, "train_ms": 1674.0, "infer_ms_1k": 402.97}, {"model": "GBM", "family": "Classic Boosting", "color": "#f59e0b", "acc": 75.5, "f1": 0.6431, "auc": 0.6372, "bacc": 0.6353, "train_ms": 106.0, "infer_ms_1k": 13.12}, {"model": "Bagging", "family": "Bagging", "color": "#06b6d4", "acc": 75.0, "f1": 0.621, "auc": 0.671, "bacc": 0.6214, "train_ms": 136.1, "infer_ms_1k": 210.5}, {"model": "XGBoost", "family": "Gradient Boosting", "color": "#3b82f6", "acc": 74.5, "f1": 0.6154, "auc": 0.6525, "bacc": 0.6104, "train_ms": 21.2, "infer_ms_1k": 10.68}, {"model": "AdaBoost", "family": "Classic Boosting", "color": "#f59e0b", "acc": 73.5, "f1": 0.6169, "auc": 0.612, "bacc": 0.6101, "train_ms": 112.7, "infer_ms_1k": 207.02}, {"model": "Decision Tree", "family": "Baseline Tree", "color": "#94a3b8", "acc": 72.5, "f1": 0.605, "auc": 0.6051, "bacc": 0.6035, "train_ms": 0.8, "infer_ms_1k": 2.16}]}, "Heart Failure": {"n_samples": 299, "n_features": 12, "n_classes": 2, "imbalance_ratio": 2.11, "mahajan_ref": 99.0, "models": [{"model": "Voting (Soft)", "family": "Voting", "color": "#ec4899", "acc": 85.28, "f1": 0.8262, "auc": 0.9114, "bacc": 0.8201, "train_ms": 548.4, "infer_ms_1k": 245.15}, {"model": "Stacking", "family": "Stacking", "color": "#10b981", "acc": 84.61, "f1": 0.8184, "auc": 0.9107, "bacc": 0.8124, "train_ms": 1354.5, "infer_ms_1k": 219.0}, {"model": "Random Forest", "family": "Bagging", "color": "#06b6d4", "acc": 84.6, "f1": 0.8158, "auc": 0.9006, "bacc": 0.8069, "train_ms": 117.8, "infer_ms_1k": 103.73}, {"model": "LightGBM", "family": "Gradient Boosting", "color": "#3b82f6", "acc": 84.27, "f1": 0.8151, "auc": 0.8987, "bacc": 0.8102, "train_ms": 18.1, "infer_ms_1k": 16.81}, {"model": "XGBoost", "family": "Gradient Boosting", "color": "#3b82f6", "acc": 83.94, "f1": 0.8108, "auc": 0.9075, "bacc": 0.8047, "train_ms": 21.6, "infer_ms_1k": 10.08}, {"model": "GBM", "family": "Classic Boosting", "color": "#f59e0b", "acc": 83.93, "f1": 0.8122, "auc": 0.8965, "bacc": 0.8101, "train_ms": 124.8, "infer_ms_1k": 9.78}, {"model": "CatBoost", "family": "Gradient Boosting", "color": "#3b82f6", "acc": 82.93, "f1": 0.7979, "auc": 0.9045, "bacc": 0.7919, "train_ms": 138.5, "infer_ms_1k": 7.71}, {"model": "Extra Trees", "family": "Bagging", "color": "#06b6d4", "acc": 82.27, "f1": 0.7831, "auc": 0.897, "bacc": 0.7676, "train_ms": 90.2, "infer_ms_1k": 115.72}, {"model": "Bagging", "family": "Bagging", "color": "#06b6d4", "acc": 81.6, "f1": 0.7856, "auc": 0.8738, "bacc": 0.7844, "train_ms": 148.4, "infer_ms_1k": 139.56}, {"model": "AdaBoost", "family": "Classic Boosting", "color": "#f59e0b", "acc": 81.27, "f1": 0.7822, "auc": 0.8797, "bacc": 0.7797, "train_ms": 117.6, "infer_ms_1k": 136.05}, {"model": "Decision Tree", "family": "Baseline Tree", "color": "#94a3b8", "acc": 78.94, "f1": 0.7503, "auc": 0.76, "bacc": 0.7441, "train_ms": 0.9, "infer_ms_1k": 1.52}]}, "ILPD Liver": {"n_samples": 583, "n_features": 11, "n_classes": 2, "imbalance_ratio": 2.49, "mahajan_ref": 80.0, "models": [{"model": "Stacking", "family": "Stacking", "color": "#10b981", "acc": 72.56, "f1": 0.5705, "auc": 0.7736, "bacc": 0.5744, "train_ms": 1785.8, "infer_ms_1k": 317.97}, {"model": "Extra Trees", "family": "Bagging", "color": "#06b6d4", "acc": 72.55, "f1": 0.6217, "auc": 0.7713, "bacc": 0.6141, "train_ms": 108.9, "infer_ms_1k": 74.79}, {"model": "GBM", "family": "Classic Boosting", "color": "#f59e0b", "acc": 71.53, "f1": 0.609, "auc": 0.7447, "bacc": 0.6035, "train_ms": 185.2, "infer_ms_1k": 6.92}, {"model": "Random Forest", "family": "Bagging", "color": "#06b6d4", "acc": 71.19, "f1": 0.5998, "auc": 0.7595, "bacc": 0.5959, "train_ms": 153.0, "infer_ms_1k": 64.38}, {"model": "LightGBM", "family": "Gradient Boosting", "color": "#3b82f6", "acc": 71.02, "f1": 0.6073, "auc": 0.7447, "bacc": 0.6017, "train_ms": 22.9, "infer_ms_1k": 11.01}, {"model": "Voting (Soft)", "family": "Voting", "color": "#ec4899", "acc": 71.02, "f1": 0.5985, "auc": 0.7681, "bacc": 0.5946, "train_ms": 561.4, "infer_ms_1k": 158.96}, {"model": "AdaBoost", "family": "Classic Boosting", "color": "#f59e0b", "acc": 71.01, "f1": 0.5943, "auc": 0.7488, "bacc": 0.5892, "train_ms": 147.2, "infer_ms_1k": 74.18}, {"model": "CatBoost", "family": "Gradient Boosting", "color": "#3b82f6", "acc": 70.5, "f1": 0.5931, "auc": 0.7533, "bacc": 0.5888, "train_ms": 217.8, "infer_ms_1k": 8.15}, {"model": "XGBoost", "family": "Gradient Boosting", "color": "#3b82f6", "acc": 68.79, "f1": 0.5684, "auc": 0.7476, "bacc": 0.5665, "train_ms": 32.8, "infer_ms_1k": 6.37}, {"model": "Bagging", "family": "Bagging", "color": "#06b6d4", "acc": 68.28, "f1": 0.5796, "auc": 0.7314, "bacc": 0.5772, "train_ms": 219.2, "infer_ms_1k": 78.88}, {"model": "Decision Tree", "family": "Baseline Tree", "color": "#94a3b8", "acc": 66.21, "f1": 0.5682, "auc": 0.6579, "bacc": 0.57, "train_ms": 1.6, "infer_ms_1k": 0.81}]}, "Kidney Stone": {"n_samples": 90, "n_features": 6, "n_classes": 2, "imbalance_ratio": 1.0, "mahajan_ref": 100.0, "models": [{"model": "CatBoost", "family": "Gradient Boosting", "color": "#3b82f6", "acc": 82.22, "f1": 0.8184, "auc": 0.9062, "bacc": 0.8222, "train_ms": 103.4, "infer_ms_1k": 23.43}, {"model": "LightGBM", "family": "Gradient Boosting", "color": "#3b82f6", "acc": 82.22, "f1": 0.8214, "auc": 0.9012, "bacc": 0.8222, "train_ms": 8.7, "infer_ms_1k": 32.09}, {"model": "Extra Trees", "family": "Bagging", "color": "#06b6d4", "acc": 82.22, "f1": 0.8208, "auc": 0.9123, "bacc": 0.8222, "train_ms": 74.3, "infer_ms_1k": 323.77}, {"model": "Voting (Soft)", "family": "Voting", "color": "#ec4899", "acc": 82.22, "f1": 0.8205, "auc": 0.9012, "bacc": 0.8222, "train_ms": 336.6, "infer_ms_1k": 693.44}, {"model": "Stacking", "family": "Stacking", "color": "#10b981", "acc": 82.22, "f1": 0.8208, "auc": 0.9062, "bacc": 0.8222, "train_ms": 948.4, "infer_ms_1k": 1206.07}, {"model": "GBM", "family": "Classic Boosting", "color": "#f59e0b", "acc": 81.11, "f1": 0.8074, "auc": 0.9062, "bacc": 0.8111, "train_ms": 81.7, "infer_ms_1k": 21.87}, {"model": "Random Forest", "family": "Bagging", "color": "#06b6d4", "acc": 80.0, "f1": 0.7988, "auc": 0.8951, "bacc": 0.8, "train_ms": 104.2, "infer_ms_1k": 334.6}, {"model": "XGBoost", "family": "Gradient Boosting", "color": "#3b82f6", "acc": 80.0, "f1": 0.7985, "auc": 0.8914, "bacc": 0.8, "train_ms": 13.8, "infer_ms_1k": 26.36}, {"model": "Bagging", "family": "Bagging", "color": "#06b6d4", "acc": 78.89, "f1": 0.7854, "auc": 0.8753, "bacc": 0.7889, "train_ms": 112.2, "infer_ms_1k": 444.37}, {"model": "AdaBoost", "family": "Classic Boosting", "color": "#f59e0b", "acc": 76.67, "f1": 0.7628, "auc": 0.8815, "bacc": 0.7667, "train_ms": 99.8, "infer_ms_1k": 457.89}, {"model": "Decision Tree", "family": "Baseline Tree", "color": "#94a3b8", "acc": 75.56, "f1": 0.7521, "auc": 0.7667, "bacc": 0.7556, "train_ms": 0.5, "infer_ms_1k": 4.52}]}, "Pima Diabetes": {"n_samples": 768, "n_features": 8, "n_classes": 2, "imbalance_ratio": 1.87, "mahajan_ref": 80.0, "models": [{"model": "Voting (Soft)", "family": "Voting", "color": "#ec4899", "acc": 77.6, "f1": 0.7451, "auc": 0.8299, "bacc": 0.7379, "train_ms": 391.0, "infer_ms_1k": 132.46}, {"model": "Stacking", "family": "Stacking", "color": "#10b981", "acc": 76.69, "f1": 0.732, "auc": 0.8299, "bacc": 0.7241, "train_ms": 1510.3, "infer_ms_1k": 114.23}, {"model": "AdaBoost", "family": "Classic Boosting", "color": "#f59e0b", "acc": 76.68, "f1": 0.7362, "auc": 0.8294, "bacc": 0.7301, "train_ms": 161.2, "infer_ms_1k": 56.82}, {"model": "Extra Trees", "family": "Bagging", "color": "#06b6d4", "acc": 76.43, "f1": 0.7305, "auc": 0.8195, "bacc": 0.7237, "train_ms": 118.1, "infer_ms_1k": 70.1}, {"model": "Random Forest", "family": "Bagging", "color": "#06b6d4", "acc": 76.3, "f1": 0.7294, "auc": 0.825, "bacc": 0.7228, "train_ms": 163.8, "infer_ms_1k": 52.13}, {"model": "XGBoost", "family": "Gradient Boosting", "color": "#3b82f6", "acc": 76.04, "f1": 0.7308, "auc": 0.8147, "bacc": 0.7268, "train_ms": 37.8, "infer_ms_1k": 6.07}, {"model": "CatBoost", "family": "Gradient Boosting", "color": "#3b82f6", "acc": 76.04, "f1": 0.7292, "auc": 0.8312, "bacc": 0.7243, "train_ms": 160.0, "infer_ms_1k": 3.03}, {"model": "GBM", "family": "Classic Boosting", "color": "#f59e0b", "acc": 75.39, "f1": 0.7233, "auc": 0.8231, "bacc": 0.7192, "train_ms": 202.6, "infer_ms_1k": 5.59}, {"model": "Bagging", "family": "Bagging", "color": "#06b6d4", "acc": 75.26, "f1": 0.7211, "auc": 0.8183, "bacc": 0.7166, "train_ms": 244.0, "infer_ms_1k": 63.42}, {"model": "LightGBM", "family": "Gradient Boosting", "color": "#3b82f6", "acc": 75.0, "f1": 0.7175, "auc": 0.8137, "bacc": 0.7128, "train_ms": 27.3, "infer_ms_1k": 13.14}, {"model": "Decision Tree", "family": "Baseline Tree", "color": "#94a3b8", "acc": 71.21, "f1": 0.6778, "auc": 0.7149, "bacc": 0.6742, "train_ms": 1.8, "infer_ms_1k": 0.66}]}}, "mahajan_comparison": [{"dataset": "BUPA Liver", "our_best_acc": 73.62, "our_best_model": "CatBoost", "mahajan_acc": 82.0}, {"dataset": "CKD (Full)", "our_best_acc": 100.0, "our_best_model": "Extra Trees", "mahajan_acc": 100.0}, {"dataset": "CKD (Subset)", "our_best_acc": 99.5, "our_best_model": "Extra Trees", "mahajan_acc": 100.0}, {"dataset": "COVID-19 Liver", "our_best_acc": 99.56, "our_best_model": "Extra Trees", "mahajan_acc": 100.0}, {"dataset": "Dermatology", "our_best_acc": 98.63, "our_best_model": "Extra Trees", "mahajan_acc": 97.0}, {"dataset": "Diabetes (2019)", "our_best_acc": 96.42, "our_best_model": "Random Forest", "mahajan_acc": 97.0}, {"dataset": "Diabetic Retinopathy", "our_best_acc": 71.15, "our_best_model": "Voting (Soft)", "mahajan_acc": 72.0}, {"dataset": "Early Diabetes Risk", "our_best_acc": 98.65, "our_best_model": "Stacking", "mahajan_acc": 99.0}, {"dataset": "Heart (Cleveland)", "our_best_acc": 83.84, "our_best_model": "XGBoost", "mahajan_acc": 89.0}, {"dataset": "Heart (Hungarian)", "our_best_acc": 84.03, "our_best_model": "GBM", "mahajan_acc": 89.0}, {"dataset": "Heart (Switzerland)", "our_best_acc": 94.33, "our_best_model": "Random Forest", "mahajan_acc": 96.0}, {"dataset": "Heart (VA)", "our_best_acc": 80.0, "our_best_model": "CatBoost", "mahajan_acc": null}, {"dataset": "Heart Failure", "our_best_acc": 85.28, "our_best_model": "Voting (Soft)", "mahajan_acc": 99.0}, {"dataset": "ILPD Liver", "our_best_acc": 72.56, "our_best_model": "Stacking", "mahajan_acc": 80.0}, {"dataset": "Kidney Stone", "our_best_acc": 82.22, "our_best_model": "CatBoost", "mahajan_acc": 100.0}, {"dataset": "Pima Diabetes", "our_best_acc": 77.6, "our_best_model": "Voting (Soft)", "mahajan_acc": 80.0}], "stats": [{"metric": "cv_macro_f1_mean", "n_datasets": 16, "k_models": 11, "friedman_chi2": 46.2914, "friedman_p": 1e-06, "iman_davenport_ff": 6.1066, "iman_davenport_p": 0.0, "nemenyi_cd": 3.7742, "avg_ranks": "{'Extra Trees': np.float64(4.25), 'Stacking': np.float64(4.656), 'Voting (Soft)': np.float64(4.656), 'Random Forest': np.float64(4.75), 'LightGBM': np.float64(5.0), 'CatBoost': np.float64(5.344), 'GBM': np.float64(6.0), 'XGBoost': np.float64(6.719), 'Bagging': np.float64(7.094), 'AdaBoost': np.float64(7.281), 'Decision Tree': np.float64(10.25)}"}, {"metric": "cv_roc_auc_mean", "n_datasets": 16, "k_models": 11, "friedman_chi2": 86.3657, "friedman_p": 0.0, "iman_davenport_ff": 17.5935, "iman_davenport_p": 0.0, "nemenyi_cd": 3.7742, "avg_ranks": "{'Stacking': np.float64(2.844), 'Voting (Soft)': np.float64(2.938), 'Extra Trees': np.float64(4.156), 'Random Forest': np.float64(4.812), 'CatBoost': np.float64(5.062), 'GBM': np.float64(5.656), 'LightGBM': np.float64(6.156), 'XGBoost': np.float64(6.906), 'AdaBoost': np.float64(8.5), 'Bagging': np.float64(8.594), 'Decision Tree': np.float64(10.375)}"}, {"metric": "cv_balanced_acc_mean", "n_datasets": 16, "k_models": 11, "friedman_chi2": 42.7512, "friedman_p": 6e-06, "iman_davenport_ff": 5.4693, "iman_davenport_p": 1e-06, "nemenyi_cd": 3.7742, "avg_ranks": "{'Extra Trees': np.float64(4.469), 'Voting (Soft)': np.float64(4.688), 'Stacking': np.float64(4.719), 'LightGBM': np.float64(4.844), 'CatBoost': np.float64(5.125), 'Random Forest': np.float64(5.344), 'GBM': np.float64(5.719), 'XGBoost': np.float64(6.625), 'Bagging': np.float64(7.062), 'AdaBoost': np.float64(7.281), 'Decision Tree': np.float64(10.125)}"}, {"metric": "cv_accuracy_mean", "n_datasets": 16, "k_models": 11, "friedman_chi2": 68.6594, "friedman_p": 0.0, "iman_davenport_ff": 11.2753, "iman_davenport_p": 0.0, "nemenyi_cd": 3.7742, "avg_ranks": "{'Stacking': np.float64(3.438), 'Extra Trees': np.float64(4.0), 'Random Forest': np.float64(4.531), 'Voting (Soft)': np.float64(4.625), 'CatBoost': np.float64(5.156), 'LightGBM': np.float64(5.438), 'XGBoost': np.float64(6.25), 'GBM': np.float64(6.281), 'Bagging': np.float64(7.438), 'AdaBoost': np.float64(8.0), 'Decision Tree': np.float64(10.844)}"}, {"metric": "holdout_train_time_ms", "n_datasets": 16, "k_models": 11, "friedman_chi2": 148.875, "friedman_p": 0.0, "iman_davenport_ff": 200.7303, "iman_davenport_p": 0.0, "nemenyi_cd": 3.7742, "avg_ranks": "{'Decision Tree': np.float64(1.0), 'LightGBM': np.float64(2.375), 'XGBoost': np.float64(2.688), 'Extra Trees': np.float64(3.938), 'Random Forest': np.float64(5.938), 'AdaBoost': np.float64(6.25), 'GBM': np.float64(7.25), 'CatBoost': np.float64(7.438), 'Bagging': np.float64(8.188), 'Voting (Soft)': np.float64(9.938), 'Stacking': np.float64(11.0)}"}], "figures": [{"file": "figures/performance_heatmap.png", "title": "Performance Heatmap (Macro-F1 & ROC-AUC across 16 Datasets \u00d7 11 Models)"}, {"file": "figures/critical_difference_diagram.png", "title": "Dem\u0161ar Critical Difference (CD) Rank Diagrams (\u03b1 = 0.05)"}, {"file": "figures/execution_time_comparison.png", "title": "Training & Inference Execution Time Comparison (Single-Threaded CPU)"}, {"file": "figures/roc_curves_grid.png", "title": "Holdout Test ROC Curves Grid (Binary & Multi-Class OvR)"}, {"file": "figures/confusion_matrices_grid.png", "title": "Holdout Confusion Matrices (Best Model per Dataset)"}, {"file": "figures/confusion_matrices_side_by_side.png", "title": "Side-by-Side Confusion Matrices on Hardest Clinical Tasks"}], "families": ["Bagging", "Baseline Tree", "Classic Boosting", "Gradient Boosting", "Stacking", "Voting"]};
+
+    const DARK_LAYOUT = {
+      paper_bgcolor: 'rgba(0,0,0,0)',
+      plot_bgcolor: 'rgba(0,0,0,0)',
+      font: { color: '#e2e8f0', family: 'Inter, sans-serif', size: 12 },
+      xaxis: { gridcolor: '#1e293b', zerolinecolor: '#334155' },
+      yaxis: { gridcolor: '#1e293b', zerolinecolor: '#334155' },
+      margin: { t: 24, r: 24, b: 64, l: 64 },
+    };
+
+    // Header badge & KPIs
+    document.getElementById('scope-badge').textContent =
+      `${DATA.n_datasets} Datasets · ${DATA.n_models} Models · ${DATA.n_evals} Runs`;
+
+    const bestAcc = [...DATA.leaderboard].sort((a,b) => b.cv_acc - a.cv_acc)[0];
+    const bestAuc = [...DATA.leaderboard].sort((a,b) => b.cv_auc - a.cv_auc)[0];
+    const bestF1  = [...DATA.leaderboard].sort((a,b) => b.cv_f1 - a.cv_f1)[0];
+    const fastestEns = [...DATA.leaderboard].filter(d => d.family !== 'Baseline Tree').sort((a,b) => a.train_ms - b.train_ms)[0];
+
+    const kpis = [
+      { label: 'Best CV Accuracy', value: `${bestAcc.cv_acc.toFixed(2)}%`, sub: `${bestAcc.model} (Rank #${bestAcc.rank_acc})`, color: '#10b981' },
+      { label: 'Best CV ROC-AUC', value: bestAuc.cv_auc.toFixed(4), sub: `${bestAuc.model} (Rank #${bestAuc.rank_auc})`, color: '#ec4899' },
+      { label: 'Best CV Macro-F1', value: bestF1.cv_f1.toFixed(4), sub: `${bestF1.model} (Bal. Acc ${bestF1.cv_bacc.toFixed(3)})`, color: '#38bdf8' },
+      { label: 'Fastest Ensemble', value: `${fastestEns.train_ms} ms`, sub: `${fastestEns.model} (${fastestEns.cv_acc.toFixed(1)}% Acc)`, color: '#f59e0b' },
+      { label: 'Statistical Significance', value: 'p < 0.0001', sub: 'All 5 Friedman tests significant', color: '#a78bfa' },
+    ];
+    document.getElementById('kpi-grid').innerHTML = kpis.map(k => `
+      <div class="kpi">
+        <div class="kpi-label">${k.label}</div>
+        <div class="kpi-value" style="color:${k.color}">${k.value}</div>
+        <div class="kpi-sub">${k.sub}</div>
+      </div>
+    `).join('');
+
+    // Tabs
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+        window.dispatchEvent(new Event('resize'));
+      });
+    });
+
+    // Family filter & leaderboard rendering
+    const famSel = document.getElementById('family-filter');
+    DATA.families.forEach(f => {
+      const opt = document.createElement('option');
+      opt.value = f; opt.textContent = f;
+      famSel.appendChild(opt);
+    });
+    const sortSel = document.getElementById('sort-select');
+
+    function renderLeaderboard() {
+      const fam = famSel.value;
+      const sortKey = sortSel.value;
+      const asc = ['rank_acc', 'train_ms', 'infer_ms_1k'].includes(sortKey);
+      const rows = DATA.leaderboard
+        .filter(r => fam === 'ALL' || r.family === fam)
+        .sort((a, b) => asc ? a[sortKey] - b[sortKey] : b[sortKey] - a[sortKey]);
+
+      document.getElementById('leaderboard-body').innerHTML = rows.map(r => `
+        <tr>
+          <td><strong>${r.model}</strong></td>
+          <td><span class="pill" style="background:${r.color}">${r.family}</span></td>
+          <td><strong>${r.cv_acc.toFixed(2)}%</strong> ± ${r.cv_acc_std.toFixed(1)}%</td>
+          <td>${r.cv_f1.toFixed(4)}</td>
+          <td>${r.cv_auc.toFixed(4)}</td>
+          <td>${r.cv_bacc.toFixed(4)}</td>
+          <td>${r.rank_acc.toFixed(2)} / ${r.rank_auc.toFixed(2)}</td>
+          <td>${r.train_ms.toFixed(1)}</td>
+          <td>${r.infer_ms_1k.toFixed(2)}</td>
+        </tr>
+      `).join('');
+    }
+    famSel.addEventListener('change', renderLeaderboard);
+    sortSel.addEventListener('change', renderLeaderboard);
+    renderLeaderboard();
+
+    // Pareto scatter plot
+    Plotly.newPlot('chart-pareto', [{
+      x: DATA.leaderboard.map(r => r.train_ms),
+      y: DATA.leaderboard.map(r => r.cv_acc),
+      text: DATA.leaderboard.map(r => r.model),
+      mode: 'markers+text',
+      textposition: 'top center',
+      marker: {
+        size: DATA.leaderboard.map(r => 10 + (r.cv_auc - 0.78) * 140),
+        color: DATA.leaderboard.map(r => r.color),
+        line: { color: '#0b1120', width: 1.5 },
+      },
+      hovertemplate: '<b>%{text}</b><br>CV Accuracy: %{y:.2f}%<br>Mean Train: %{x:.1f} ms<extra></extra>',
+    }], {
+      ...DARK_LAYOUT,
+      xaxis: { ...DARK_LAYOUT.xaxis, title: 'Mean Training Time (ms, log scale)', type: 'log' },
+      yaxis: { ...DARK_LAYOUT.yaxis, title: 'Mean 5-Fold CV Accuracy (%)' },
+    }, { responsive: true });
+
+    // Overview grouped bar chart
+    const lbSorted = [...DATA.leaderboard].sort((a,b) => b.cv_acc - a.cv_acc);
+    Plotly.newPlot('chart-overview-bars', [
+      { name: 'Accuracy', x: lbSorted.map(r => r.model), y: lbSorted.map(r => r.cv_acc / 100), type: 'bar', marker: { color: '#38bdf8' } },
+      { name: 'Macro-F1', x: lbSorted.map(r => r.model), y: lbSorted.map(r => r.cv_f1), type: 'bar', marker: { color: '#10b981' } },
+      { name: 'ROC-AUC',  x: lbSorted.map(r => r.model), y: lbSorted.map(r => r.cv_auc), type: 'bar', marker: { color: '#ec4899' } },
+    ], {
+      ...DARK_LAYOUT,
+      barmode: 'group',
+      yaxis: { ...DARK_LAYOUT.yaxis, range: [0.7, 0.92], title: 'Score' },
+      legend: { orientation: 'h', y: 1.12 },
+    }, { responsive: true });
+
+    // Dataset explorer
+    const dsSel = document.getElementById('dataset-select');
+    const dsMet = document.getElementById('dataset-metric');
+    DATA.datasets.forEach(d => {
+      const opt = document.createElement('option');
+      opt.value = d; opt.textContent = d;
+      dsSel.appendChild(opt);
+    });
+
+    function renderDataset() {
+      const ds = dsSel.value;
+      const metric = dsMet.value;
+      const info = DATA.per_dataset[ds];
+      const refTxt = info.mahajan_ref ? ` | Mahajan et al. (2024) Ref: <strong>${info.mahajan_ref}%</strong>` : '';
+      document.getElementById('dataset-meta').innerHTML = `
+        <span>Rows: <strong>${info.n_samples}</strong></span>
+        <span>Features: <strong>${info.n_features}</strong></span>
+        <span>Classes: <strong>${info.n_classes}</strong></span>
+        <span>Imbalance Ratio: <strong>${info.imbalance_ratio}:1</strong>${refTxt}</span>
+      `;
+      const sorted = [...info.models].sort((a,b) => metric === 'train_ms' ? a[metric] - b[metric] : b[metric] - a[metric]);
+      const shapes = (metric === 'acc' && info.mahajan_ref) ? [{
+        type: 'line', xref: 'paper', x0: 0, x1: 1, y0: info.mahajan_ref, y1: info.mahajan_ref,
+        line: { color: '#f59e0b', width: 2, dash: 'dash' }
+      }] : [];
+      Plotly.newPlot('chart-dataset', [{
+        x: sorted.map(m => m.model),
+        y: sorted.map(m => m[metric]),
+        type: 'bar',
+        marker: { color: sorted.map(m => m.color) },
+        text: sorted.map(m => metric === 'acc' ? `${m[metric].toFixed(1)}%` : m[metric].toFixed(3)),
+        textposition: 'outside',
+      }], {
+        ...DARK_LAYOUT,
+        shapes,
+        yaxis: { ...DARK_LAYOUT.yaxis, title: dsMet.options[dsMet.selectedIndex].text },
+      }, { responsive: true });
+    }
+    dsSel.addEventListener('change', renderDataset);
+    dsMet.addEventListener('change', renderDataset);
+    renderDataset();
+
+    // Mahajan comparison
+    const mc = DATA.mahajan_comparison.filter(r => r.mahajan_acc !== null);
+    Plotly.newPlot('chart-mahajan', [
+      {
+        name: 'Our Best (5-Fold CV)',
+        x: mc.map(r => r.dataset),
+        y: mc.map(r => r.our_best_acc),
+        text: mc.map(r => `${r.our_best_acc.toFixed(1)}% (${r.our_best_model})`),
+        type: 'bar',
+        marker: { color: '#38bdf8' },
+      },
+      {
+        name: 'Mahajan et al. (2024) Table 3',
+        x: mc.map(r => r.dataset),
+        y: mc.map(r => r.mahajan_acc),
+        text: mc.map(r => `${r.mahajan_acc}%`),
+        type: 'bar',
+        marker: { color: '#f59e0b' },
+      },
+    ], {
+      ...DARK_LAYOUT,
+      barmode: 'group',
+      yaxis: { ...DARK_LAYOUT.yaxis, range: [60, 105], title: 'Accuracy (%)' },
+      legend: { orientation: 'h', y: 1.1 },
+    }, { responsive: true });
+
+    // Friedman stats table & ranks chart
+    document.getElementById('stats-body').innerHTML = DATA.stats.map(s => `
+      <tr>
+        <td><strong>${s.metric}</strong></td>
+        <td>${s.n_datasets}</td>
+        <td>${s.k_models}</td>
+        <td>${Number(s.friedman_chi2).toFixed(3)}</td>
+        <td>${Number(s.friedman_p).toFixed(4)}</td>
+        <td>${Number(s.iman_davenport_ff).toFixed(3)}</td>
+        <td><strong>${Number(s.iman_davenport_p).toFixed(4)}</strong></td>
+        <td>${Number(s.nemenyi_cd_alpha_0_05).toFixed(3)}</td>
+      </tr>
+    `).join('');
+
+    const byRank = [...DATA.leaderboard].sort((a,b) => a.rank_acc - b.rank_acc);
+    Plotly.newPlot('chart-ranks', [
+      { name: 'Avg Rank (Accuracy)', x: byRank.map(r => r.model), y: byRank.map(r => r.rank_acc), type: 'bar', marker: { color: '#10b981' } },
+      { name: 'Avg Rank (ROC-AUC)',  x: byRank.map(r => r.model), y: byRank.map(r => r.rank_auc), type: 'bar', marker: { color: '#ec4899' } },
+      { name: 'Avg Rank (Macro-F1)', x: byRank.map(r => r.model), y: byRank.map(r => r.rank_f1),  type: 'bar', marker: { color: '#38bdf8' } },
+    ], {
+      ...DARK_LAYOUT,
+      barmode: 'group',
+      yaxis: { ...DARK_LAYOUT.yaxis, title: 'Average Friedman Rank (1 = Best, 11 = Worst)' },
+      legend: { orientation: 'h', y: 1.12 },
+    }, { responsive: true });
+
+    // Gallery
+    document.getElementById('gallery-grid').innerHTML = DATA.figures.map(f => `
+      <div class="fig-card">
+        <img src="${f.file}" alt="${f.title}" onclick="document.getElementById('lightbox-img').src=this.src;document.getElementById('lightbox').classList.add('open')" />
+        <div class="fig-cap">${f.title}</div>
+      </div>
+    `).join('');
+  </script>
+</body>
+</html>
