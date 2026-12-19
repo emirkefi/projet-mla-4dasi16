@@ -1,0 +1,11 @@
+# Install into the same Python environment used to run pipeline_article.py.
+numpy
+pandas
+scipy
+scikit-learn
+catboost
+xgboost
+lightgbm
+charset-normalizer
+tqdm
+openpyxl
