@@ -1,0 +1,31 @@
+dataset_key,dataset,model,imbalance_ratio,inner_cv_macro_f1,max_depth,n_estimators,learning_rate,imbalance_strategy,subsample
+archive_3__diabetes,Pima Diabetes,AdaBoost,1.87,0.7428,1,100,0.1,smote,
+archive_3__diabetes,Pima Diabetes,GBM,1.87,0.7322,3,100,0.05,class_weights,0.8
+archive_4__diabetes_dataset__2019,Diabetes (2019),AdaBoost,2.52,0.7886,2,100,0.1,class_weights,
+archive_4__diabetes_dataset__2019,Diabetes (2019),GBM,2.52,0.7575,3,100,0.05,class_weights,0.8
+archive_5__kidney_disease,CKD (Full),AdaBoost,1.67,0.9897,2,100,0.5,class_weights,
+archive_5__kidney_disease,CKD (Full),GBM,1.67,0.9897,3,100,0.1,class_weights,0.8
+archive_6__new_model,CKD (Subset),AdaBoost,1.67,0.9862,2,200,0.1,smote,
+archive_6__new_model,CKD (Subset),GBM,1.67,0.9897,3,100,0.05,class_weights,0.8
+archive_7__kidney-stone-dataset,Kidney Stone,AdaBoost,1.0,0.8687,2,200,0.1,smote,
+archive_7__kidney-stone-dataset,Kidney Stone,GBM,1.0,0.824,5,200,0.05,class_weights,0.8
+dermatology__dermatology,Dermatology,AdaBoost,5.6,0.8509,2,100,0.5,smote,
+dermatology__dermatology,Dermatology,GBM,5.6,0.9805,3,100,0.1,smote,0.8
+diabetic+retinopathy+debrecen__messidor_features,Diabetic Retinopathy,AdaBoost,1.12,0.6491,2,200,0.5,class_weights,
+diabetic+retinopathy+debrecen__messidor_features,Diabetic Retinopathy,GBM,1.12,0.6802,3,200,0.1,class_weights,0.8
+early+stage+diabetes+risk+prediction+dataset__diabetes_data_upload,Early Diabetes Risk,AdaBoost,2.22,0.9052,2,100,0.1,smote,
+early+stage+diabetes+risk+prediction+dataset__diabetes_data_upload,Early Diabetes Risk,GBM,2.22,0.9218,3,200,0.1,class_weights,0.8
+heart+disease__processed.cleveland,Heart (Cleveland),AdaBoost,12.62,0.3736,2,100,0.5,smote,
+heart+disease__processed.cleveland,Heart (Cleveland),GBM,12.62,0.3191,5,200,0.1,smote,0.8
+heart+disease__processed.hungarian,Heart (Hungarian),AdaBoost,1.76,0.8122,2,100,0.1,smote,
+heart+disease__processed.hungarian,Heart (Hungarian),GBM,1.76,0.8,3,100,0.05,smote,0.8
+heart+disease__processed.switzerland,Heart (Switzerland),AdaBoost,9.6,0.3224,2,200,0.1,class_weights,
+heart+disease__processed.switzerland,Heart (Switzerland),GBM,9.6,0.3234,5,200,0.1,smote,0.8
+heart+disease__processed.va,Heart (VA),AdaBoost,5.6,0.3196,1,100,0.1,smote,
+heart+disease__processed.va,Heart (VA),GBM,5.6,0.265,3,100,0.1,class_weights,0.8
+heart+failure+clinical+records__heart_failure_clinical_records_dataset,Heart Failure,AdaBoost,2.11,0.8094,1,100,0.1,class_weights,
+heart+failure+clinical+records__heart_failure_clinical_records_dataset,Heart Failure,GBM,2.11,0.7889,3,100,0.1,class_weights,0.8
+ilpd+indian+liver+patient+dataset__Indian Liver Patient Dataset (ILPD),ILPD Liver,AdaBoost,2.48,0.6299,2,100,0.5,smote,
+ilpd+indian+liver+patient+dataset__Indian Liver Patient Dataset (ILPD),ILPD Liver,GBM,2.48,0.6104,3,100,0.05,smote,0.8
+liver+disorders__bupa,BUPA Liver,AdaBoost,1.4,0.6719,1,200,0.5,smote,
+liver+disorders__bupa,BUPA Liver,GBM,1.4,0.6225,5,100,0.1,class_weights,0.8
