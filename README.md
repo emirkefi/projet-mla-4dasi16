@@ -61,6 +61,7 @@ Each section of the project lives on its own dedicated branch with its own `READ
 | `section-4-5-methodology-bagging` | **Student 3** — Methodology & Bagging/RF | `README.md`, `section_4_5_methodology_and_implementation.md` (+ Mermaid diagrams), `bagging_models.py`, `results/bagging_*` |
 | `section-6-experiments-classic-boosting` | **Student 4** — Experiments & AdaBoost/GBM | `README.md`, `section_6_experiments.md`, `classic_boosting_models.py`, `results/classic_boosting_*` |
 | `section-7-results-advanced-boosting` | **Student 5** — Advanced Boosting & Stats | `README.md`, `section_7_results_and_analysis.md`, `boosting_models.py`, `statistical_analysis.py`, `reproduce_mahajan2024.py`, `results/figures/*.png` |
+| `dashboard` | **Interactive Dashboard** — All Models & Stats | `README.md`, `build_dashboard.py`, `dashboard/index.html`, `dashboard/figures/*.png` |
 | `section-8-conclusion-final-report` | **Student 6** — Conclusion, Report & Slides | `README.md`, `section_8_conclusion.md`, `FINAL_REPORT.md`, `presentation_outline.md` |
 
 ---
@@ -71,4 +72,5 @@ Each section of the project lives on its own dedicated branch with its own `READ
 source .venv/bin/activate
 python reproduce_mahajan2024.py   # Runs all 16 tabular datasets x 11 models (Mahajan et al. 2024 aligned)
 python statistical_analysis.py    # Generates Friedman/Nemenyi tests, CD diagrams, ROC/CM plots & Section 7
+python build_dashboard.py         # Builds interactive dashboard at dashboard/index.html
 ```
