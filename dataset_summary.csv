@@ -1,0 +1,16 @@
+Dataset,Source File,Target,Raw Rows,Duplicates Removed,Clean Rows,Clean Features,Numeric,Categorical,Encoded Features,Missing (%),Classes,Imbalance Ratio (Maj:Min)
+archive_3__diabetes,archive_3__diabetes.csv,Outcome,768,0,768,8,8,0,8,0.0,2,1.87:1
+archive_4__diabetes_dataset__2019,archive_4__diabetes_dataset__2019.csv,Diabetic,952,631,320,17,4,13,41,0.85,2,2.52:1
+archive_5__kidney_disease,archive_5__kidney_disease.csv,classification,400,0,400,24,14,10,34,10.54,2,1.67:1
+archive_6__new_model,archive_6__new_model.csv,Class,400,0,400,13,13,0,13,0.0,2,1.67:1
+archive_7__kidney-stone-dataset,archive_7__kidney-stone-dataset.csv,target,90,0,90,6,6,0,6,0.0,2,1.00:1
+dermatology__dermatology,dermatology__dermatology.data,col_34,366,0,366,34,34,0,34,0.06,6,5.60:1
+diabetic+retinopathy+debrecen__messidor_features,diabetic+retinopathy+debrecen__messidor_features.arff,Class,1151,5,1146,19,19,0,19,0.0,2,1.12:1
+early+stage+diabetes+risk+prediction+dataset__diabetes_data_upload,early+stage+diabetes+risk+prediction+dataset__diabetes_data_upload.csv,class,520,269,251,16,1,15,31,0.0,2,2.22:1
+heart+disease__processed.cleveland,heart+disease__processed.cleveland.data,col_13,303,0,303,13,13,0,13,0.15,5,12.62:1
+heart+disease__processed.hungarian,heart+disease__processed.hungarian.data,col_13,294,1,293,12,12,0,12,13.88,2,1.76:1
+heart+disease__processed.switzerland,heart+disease__processed.switzerland.data,col_13,123,0,123,12,12,0,12,18.5,5,9.60:1
+heart+disease__processed.va,heart+disease__processed.va.data,col_13,200,1,199,12,12,0,12,20.85,5,5.60:1
+heart+failure+clinical+records__heart_failure_clinical_records_dataset,heart+failure+clinical+records__heart_failure_clinical_records_dataset.csv,DEATH_EVENT,299,0,299,12,12,0,12,0.0,2,2.11:1
+ilpd+indian+liver+patient+dataset__Indian Liver Patient Dataset (ILPD),ilpd+indian+liver+patient+dataset__Indian Liver Patient Dataset (ILPD).csv,col_10,583,13,570,10,9,1,11,0.07,2,2.48:1
+liver+disorders__bupa,liver+disorders__bupa.data,col_6,345,4,341,6,6,0,6,0.0,2,1.40:1
