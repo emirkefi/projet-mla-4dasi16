@@ -1,0 +1,9 @@
+__pycache__/
+*.py[cod]
+.venv/
+.fabrication/rendus/
+.fabrication/test_execution/
+.fabrication/test_nettoyage/
+.fabrication/*.png
+.fabrication/candidat.pptx*
+.fabrication/dashboard_check.js

@@ -1,76 +1,95 @@
-# Ensemble Learning for Clinical Disease Prediction — AML Classification Benchmark
+# Ensemble Learning – Classification utilisation de 15 modèles
 
-A reproducible comparative evaluation of **11 classification models across 5 ensemble families** (Baseline Tree, Bagging, Classic Boosting, Modern Gradient Boosting, Soft Voting, and Stacking) across **16 clinical tabular datasets** (with the 6 GB HAM10000 image archive supported as a local drop-in outside Git), reproducing the protocol and conclusions of:
+Projet de comparaison de quinze variantes d’apprentissage ensembliste sur seize jeux tabulaires, à partir de Mahajan et al. (2024). Le protocole et les réglages diffèrent de ceux de l’article. Les résultats sont destinés à la recherche pédagogique.
 
-> **Mahajan, P., Uddin, S., Hajati, F., Moni, M. A., & Gide, E. (2024).** *A comparative evaluation of machine learning ensemble approaches for disease prediction using multiple datasets.* **Health and Technology, 14**, 597–613. https://doi.org/10.1007/s12553-024-00835-w
-> *(Companion review: Mahajan et al., 2023, Healthcare, PMC10297515)*
+## Livrables
 
----
+- [Rapport final en PDF](livrables/rapport_latex.pdf)
+- [Sources LaTeX pour Overleaf](livrables/rapport_latex_sources.zip)
+- [Présentation PowerPoint](livrables/presentation_finale.pptx)
+- [Références des données et ressources](livrables/references_donnees.md)
+- Tableau de bord interactif hors ligne dans `dashboard/index.html`.
 
-## Overall Leaderboard (16 Clinical Datasets × 11 Models, 5-Fold Stratified CV)
+## Installation
 
-All Friedman & Iman–Davenport tests are **statistically significant ($p < 0.0001$, Nemenyi $\text{CD} = 3.774$ at $\alpha = 0.05$)**. Matching Mahajan et al. (2024), **Stacking** ranks **#1 in Accuracy (`86.50%`, rank `3.44`) and #1 in ROC-AUC rank (`2.84`)**, while **Voting (Soft)** leads mean **Macro-F1 (`0.8174`)** and **ROC-AUC (`0.8785`)**:
+Utiliser Python 3.10 ou supérieur dans un environnement virtuel. Les versions observées dans l’environnement actuel figurent dans `requirements-lock.txt`. Les dépendances principales sont déclarées dans `requirements.txt`.
 
-| Rank (Acc) | Model | Family | CV Accuracy | CV Macro-F1 | CV ROC-AUC | CV Bal. Acc | Avg Rank (AUC) | Mean Train (ms) | Mean Infer (ms/1k) |
-|---:|---|---|---:|---:|---:|---:|---:|---:|---:|
-| **1** | **Stacking** | Stacking | **86.50%** | 0.8042 | 0.8712 | 0.8054 | **2.84** | 1627.9 | 307.00 |
-| **2** | **Voting (Soft)** | Voting | **86.45%** | **0.8174** | **0.8785** | **0.8158** | 2.94 | 452.2 | 241.98 |
-| **3** | **CatBoost** | Gradient Boosting | 86.22% | 0.8155 | 0.8743 | 0.8140 | 5.06 | 185.9 | **8.51** |
-| **4** | **Random Forest** | Bagging | 86.21% | 0.8149 | 0.8745 | 0.8118 | 4.81 | 132.4 | 105.47 |
-| **5** | **Extra Trees** | Bagging | 86.14% | 0.8121 | 0.8745 | 0.8088 | 4.16 | 96.0 | 112.44 |
-| **6** | **LightGBM** | Gradient Boosting | 86.03% | 0.8145 | 0.8673 | 0.8136 | 6.16 | **27.3** | 17.49 |
-| **7** | **GBM** | Classic Boosting | 85.63% | 0.8115 | 0.8742 | 0.8110 | 5.66 | 206.1 | 10.71 |
-| **8** | **XGBoost** | Gradient Boosting | 85.52% | 0.8047 | 0.8693 | 0.8038 | 6.91 | 33.4 | 9.41 |
-| **9** | **Bagging** | Bagging | 85.03% | 0.8034 | 0.8642 | 0.8033 | 8.59 | 187.2 | 141.20 |
-| **10** | **AdaBoost** | Classic Boosting | 82.84% | 0.7771 | 0.8546 | 0.7772 | 8.50 | 142.9 | 141.61 |
-| **11** | **Decision Tree** | Baseline Tree | 81.88% | 0.7779 | 0.8060 | 0.7815 | 10.38 | 1.3 | 1.50 |
-
----
-
-## Side-by-Side Comparison with Mahajan et al. (2024) Table 3
-
-| Dataset | Rows | Our Best CV Accuracy | Our Best Model | Our Best ROC-AUC | Mahajan et al. (2024) Best |
-|---|---:|---:|---|---:|---:|
-| CKD (Full) | 400 | **100.0%** | Extra Trees | 1.000 | 100% |
-| CKD (Subset) | 400 | **99.5%** | Extra Trees | 1.000 | 100% |
-| COVID-19 Liver | 450 | **99.6%** | Extra Trees | 1.000 | 100% |
-| Early Diabetes Risk | 520 | **98.7%** | Stacking | 0.999 | 99% |
-| Dermatology (6-class) | 366 | **98.6%** | Extra Trees | 1.000 | 97% |
-| Diabetes (2019) | 951 | **96.4%** | Random Forest | 0.984 | 97% |
-| Heart (Switzerland, binary) | 123 | **94.3%** | Random Forest | 0.639 | 96% *(Heart Comp.)* |
-| Heart Failure | 299 | **85.3%** | Voting (Soft) | 0.911 | 99% |
-| Heart (Hungarian, binary) | 294 | **84.0%** | GBM | 0.887 | 89% *(Heart Attack)* |
-| Heart (Cleveland, binary) | 303 | **83.8%** | XGBoost | 0.898 | 89% *(Heart Attack)* |
-| Kidney Stone | 90 | **82.2%** | CatBoost | 0.906 | 100% |
-| Heart (VA, binary) | 200 | **80.0%** | CatBoost | 0.684 | — |
-| Pima Diabetes | 768 | **77.6%** | Voting (Soft) | 0.830 | 80% |
-| BUPA Liver | 345 | **73.6%** | CatBoost | 0.755 | 82% |
-| ILPD Liver | 583 | **72.6%** | Stacking | 0.774 | 80% |
-| Diabetic Retinopathy | 1,151 | **71.2%** | Voting (Soft) | 0.779 | 72% |
-
----
-
-## Repository Branches & 6-Student Division
-
-Each section of the project lives on its own dedicated branch with its own `README.md`, code, results, and report deliverables:
-
-| Branch | Student Role | Deliverables |
-|---|---|---|
-| `section-1-2-intro-literature-stacking` | **Student 2** — Literature, Stacking & Voting | `README.md`, `section_1_2_intro_and_literature_review.md`, `stacking_voting_models.py`, `results/stacking_voting_*` |
-| `section-3-dataset-description-pipeline` | **Student 1** — Team Lead & Data Pipeline | `README.md`, `section_3_dataset_description.md` (+ Week 13 Validation Plan), `pipeline.py`, `universal_model_cleaning_pipeline.py` |
-| `section-4-5-methodology-bagging` | **Student 3** — Methodology & Bagging/RF | `README.md`, `section_4_5_methodology_and_implementation.md` (+ Mermaid diagrams), `bagging_models.py`, `results/bagging_*` |
-| `section-6-experiments-classic-boosting` | **Student 4** — Experiments & AdaBoost/GBM | `README.md`, `section_6_experiments.md`, `classic_boosting_models.py`, `results/classic_boosting_*` |
-| `section-7-results-advanced-boosting` | **Student 5** — Advanced Boosting & Stats | `README.md`, `section_7_results_and_analysis.md`, `boosting_models.py`, `statistical_analysis.py`, `reproduce_mahajan2024.py`, `results/figures/*.png` |
-| `dashboard` | **Interactive Dashboard** — All Models & Stats | `README.md`, `build_dashboard.py`, `dashboard/index.html`, `dashboard/figures/*.png` |
-| `section-8-conclusion-final-report` | **Student 6** — Conclusion, Report & Slides | `README.md`, `section_8_conclusion.md`, `FINAL_REPORT.md`, `presentation_outline.md` |
-
----
-
-## Quick Start & Reproduction
-
-```bash
-source .venv/bin/activate
-python reproduce_mahajan2024.py   # Runs all 16 tabular datasets x 11 models (Mahajan et al. 2024 aligned)
-python statistical_analysis.py    # Generates Friedman/Nemenyi tests, CD diagrams, ROC/CM plots & Section 7
-python build_dashboard.py         # Builds interactive dashboard at dashboard/index.html
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 ```
+
+## Exécution
+
+Depuis la racine du projet, avec les sources locales dans `DATA/` et le PDF dans `reference/`.
+
+```powershell
+python clean_data.py
+python pipeline_experimentation.py --workers 4
+```
+
+Le nettoyage autonome est facultatif avant l’expérimentation. Le pipeline expérimental ajuste à nouveau le nettoyage dans chaque pli, puis exporte les partitions finales. La campagne complète peut prendre du temps.
+
+Pour reprendre une campagne interrompue avec les mêmes réglages
+
+```powershell
+python pipeline_experimentation.py --resume --workers 4
+```
+
+Pour un essai limité dans des dossiers séparés
+
+```powershell
+python pipeline_experimentation.py --datasets D4 --variants 1 --neighbors 3 --rf-trees 10 --output essais/resultats --cleaned-output essais/nettoyage
+```
+
+Ouvrir `dashboard/index.html` dans un navigateur. Pour un dossier de sortie personnalisé, le tableau de bord se trouve dans son sous-dossier `dashboard/`. Le dossier contient les ressources JavaScript locales. Les noms techniques des modèles sont conservés pour permettre la correspondance avec les tableaux de l’article et les fichiers enregistrés.
+
+## Organisation
+
+| Fichier | Rôle |
+|---|---|
+| `clean_data.py` | Pipeline autonome de nettoyage et transformateur appris |
+| `pipeline_experimentation.py` | Entraînement, validation, test, comparaison, synthèse et tableau de bord |
+| `dataset_catalog.py` | Chemins, cibles, exclusions et groupes |
+| `models.py` | Construction des modèles et empilement groupé |
+| `article_reference.py` | Lecture des six tableaux de mesures du PDF |
+| `dashboard_template.html` | Interface interactive |
+| `DATA/cleaned/` | Partitions nettoyées et transformateurs ajustés |
+| `outputs/` | Mesures, réglages, prédictions, modèles et comparaisons |
+
+## Méthode
+
+Une partition de test est réservée par séparation stratifiée groupée. Les doublons de prédicteurs restent ensemble. Pour HAM10000, les groupes correspondent aux identifiants de lésion. Le nettoyage standardise les variables numériques avant imputation KNN. Une forêt aléatoire impute chaque variable catégorielle à partir des autres variables. Un classifieur constant appris traite les cas sans classe alternative ou sans prédicteur utilisable. Le codage indicateur et les indicateurs de valeurs manquantes complètent la transformation.
+
+La campagne enregistrée utilise la graine 42, trois plis de validation, les nombres de voisins 3 et 7, quarante arbres pour l’imputation et deux réglages par modèle. Une forêt de soixante arbres compare les réglages KNN. Les modèles sont sélectionnés selon l’exactitude moyenne en validation. Le test est réservé jusqu’à la sélection. L’empilement utilise des probabilités hors pli groupées pour son méta-modèle. Le nettoyage de ces plis internes est celui ajusté sur l’ensemble d’entraînement du pli externe, ce qui peut influencer la sélection interne.
+
+Les exports nettoyés servent à l’inspection et à l’inférence. Pour une nouvelle validation, repartir des données brutes afin d’ajuster le nettoyage dans chaque pli.
+
+## Résultats de la campagne
+
+Les 240 évaluations couvrent 16 jeux et 15 modèles. L’exactitude moyenne des modèles sélectionnés en validation est de 83,60 %. L’empilement classique obtient 83,85 % d’exactitude moyenne descriptive et CatBoost 83,81 %. Les résultats détaillés se trouvent dans `outputs/results.csv`. Les écarts avec les tableaux publiés sont dans `outputs/article_comparison.csv`.
+
+La comparaison du modèle sélectionné au maximum publié donne deux jeux au-dessus, deux à égalité à la précision affichée et douze en dessous. Les pourcentages de l’article sont arrondis. Les modèles et protocoles peuvent différer.
+
+## Pourquoi les résultats diffèrent de l’article ?
+
+Notre test est séparé par groupes, avec trois plis de validation et deux réglages par modèle. L’article décrit une recherche sur grille avec cinq plis. Les versions des données, les variables et certaines implémentations peuvent également différer. D7 exclut des champs postérieurs au diagnostic, D15 regroupe les observations d’une même lésion et D10 contient 951 lignes contre 952 dans l’article.
+
+La comparaison principale oppose le modèle choisi en validation au maximum publié. Sur D3, notre modèle choisi obtient 72,41 % contre 100 % pour le maximum publié. Le meilleur score de test observé dans notre campagne atteint 84,24 %, valeur descriptive. Sur D14, le test compte 18 lignes et le modèle choisi obtient 77,78 % contre 100 %. Sur D15, le modèle choisi et le meilleur score de test du projet atteignent 71,11 %, contre 100 % pour le maximum publié.
+
+Ces différences de protocole sont des explications plausibles. Leur contribution individuelle n’a pas été mesurée par une expérience contrôlée. Le rapport détaille les comparaisons et les limites.
+
+## Limites
+
+- D5 prédit le champ de partition BUPA. L’UCI précise que ce champ ne représente pas un diagnostic hépatique.
+- D7 exclut plusieurs variables postérieures au diagnostic. D15 utilise les métadonnées HAM10000 et sépare les lésions. La disponibilité des variables au moment de la prédiction doit être vérifiée.
+- D10 contient 951 lignes dans le fichier utilisé. Des sources proches peuvent se recouper entre jeux.
+- Sans identifiants patients, le regroupement des doublons ne garantit pas l’indépendance des patients.
+- Une seule séparation et deux réglages par modèle limitent les conclusions. Une validation externe est nécessaire avant toute utilisation clinique.
+
+## Reproductibilité
+
+La graine, les réglages et les chemins de campagne sont enregistrés dans `outputs/run_config.json`. Chaque dossier `outputs/D*/` contient les résultats, les validations, les prédictions de test, la matrice de confusion et le modèle sélectionné. Les fichiers `joblib` doivent provenir d’une source de confiance. Les versions du fichier de verrouillage décrivent l’environnement actuel et ne garantissent pas une reproduction bit à bit des résultats antérieurs.
+
+Référence principale [Mahajan et al. (2024)](https://doi.org/10.1007/s12553-024-00835-w). Les références complémentaires figurent dans le rapport.

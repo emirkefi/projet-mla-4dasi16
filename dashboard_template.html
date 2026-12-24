@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Comparaison des ensembles cliniques</title><script src="plotly.min.js"></script>
+<style>
+:root{--bg:#0b1120;--card:#111827;--border:#334155;--text:#e2e8f0;--muted:#94a3b8;--blue:#38bdf8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,sans-serif}
+header,main{max-width:1500px;margin:auto;padding:22px}header{display:flex;align-items:center;justify-content:space-between;gap:15px}
+h1{font-size:clamp(22px,3vw,34px);margin:0;color:#f1f5f9}h2{font-size:20px;margin:0 0 12px}
+p{color:var(--muted);line-height:1.5}.badge,.pill{border-radius:20px;padding:7px 13px;background:#164e63;color:#a5f3fc;white-space:nowrap}
+.kpis,.grid{display:grid;gap:14px}.kpis{grid-template-columns:repeat(auto-fit,minmax(175px,1fr))}
+.grid{grid-template-columns:repeat(auto-fit,minmax(min(440px,100%),1fr))}
+.card,.kpi{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:18px;margin-bottom:14px}
+.kpi span{color:var(--muted);font-size:13px}.kpi strong{display:block;font-size:26px;color:var(--blue);margin:6px 0}
+nav,.controls{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin:12px 0}
+button,select{background:#1e293b;color:var(--text);border:1px solid var(--border);border-radius:8px;padding:9px 13px;font:inherit;cursor:pointer}
+button.active{background:#075985;border-color:var(--blue)}.panel{display:none}.panel.active{display:block}
+.chart{height:430px;width:100%}.scroll{overflow:auto;max-height:570px}table{border-collapse:collapse;width:100%;white-space:nowrap}
+td,th{text-align:left;padding:9px;border-bottom:1px solid var(--border)}th{color:#7dd3fc;background:var(--card);position:sticky;top:0}
+.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}.gallery img{width:100%;background:white;cursor:zoom-in;border-radius:8px}
+.lightbox{display:none;position:fixed;inset:0;background:#000d;align-items:center;justify-content:center;z-index:10;cursor:zoom-out}
+.lightbox.open{display:flex}.lightbox img{max-width:95vw;max-height:95vh;background:white}
+@media(max-width:700px){header,main{padding:12px}header{align-items:flex-start;flex-direction:column}.chart{height:360px}}
+</style></head><body>
+<header><div><h1>Classification de données cliniques</h1><p>Apprentissage ensembliste · référence Mahajan et al. (2024)</p></div>
+<span class="badge" id="scope"></span></header>
+<main><div class="kpis" id="kpis"></div>
+<nav id="tabs"></nav>
+<section id="overview" class="panel active">
+<div class="card"><h2>Classement des modèles</h2><p>Scores moyens sur les jeux de test.</p>
+<div class="controls"><label>Trier <select id="sort"></select></label></div><div class="scroll" id="leader"></div></div>
+<div class="grid"><div class="card"><h2>Exactitude et durée d’entraînement</h2><div class="chart" id="time"></div></div>
+<div class="card"><h2>Indicateurs moyens</h2><div class="chart" id="means"></div></div></div></section>
+<section id="explore" class="panel"><div class="card"><h2>Exploration des jeux de données</h2>
+<div class="controls"><select id="dataset"></select><select id="metric"></select></div>
+<div class="chart" id="datasetChart"></div></div></section>
+<section id="article" class="panel"><div class="card"><h2>Comparaison avec l’article</h2>
+<p>Les pourcentages publiés sont arrondis. Les protocoles et configurations peuvent différer. Le meilleur score de test est descriptif.</p>
+<select id="articleMetric"></select><div class="chart" id="articleChart"></div>
+<div class="scroll" id="articleTable"></div>
+<p><a style="color:#7dd3fc" href="https://doi.org/10.1007/s12553-024-00835-w">Mahajan et al. (2024)</a></p>
+<p>D5 prédit un indicateur de partition BUPA sans valeur de diagnostic hépatique. D15 utilise les métadonnées HAM10000 et sépare les lésions.</p></div></section>
+<section id="stats" class="panel"><div class="card"><h2>Tests de Friedman et de Nemenyi</h2>
+<p>Les rangs utilisent les jeux complets. Un rang faible est préférable. La différence critique de Nemenyi utilise α = 0,05.</p>
+<div class="scroll" id="statsTable"></div><select id="statMetric"></select><div class="chart" id="rankChart"></div></div></section>
+<section id="gallery" class="panel"><div class="gallery" id="figures"></div></section>
+</main><div class="lightbox" id="lightbox"><img id="large" alt="Figure agrandie"></div>
+<script>
+const D=__PAYLOAD__;
+const el=id=>document.getElementById(id);
+const labels={accuracy:'Exactitude',precision:'Précision',recall:'Rappel',f1:'F1',roc_auc:'ROC-AUC',auprc:'AUPRC',fit_seconds:'Durée (s)'};
+const nomsModeles={'Classical Bagging':'Bagging classique','Decision Tree':'Arbre de décision',
+ 'Random Forest':'Forêt aléatoire','Extra Tree':'Arbres extrêmement aléatoires',
+ 'Random Subspace':'Sous-espace aléatoire','Classical Boosting':'Boosting classique',
+ 'Classical Stacking':'Empilement classique','Two-Level Stacking':'Empilement à deux niveaux',
+ 'Multi-Level Stacking':'Empilement multiniveau'};
+const nomModele=m=>nomsModeles[m]||m;
+const nomsJeux=['Maladie cardiaque','Cardiologie','Maladie cardiaque Kaggle','Insuffisance cardiaque',
+ 'BUPA, indicateur de partition','Patients hépatiques indiens','Cancer et foie COVID',
+ 'Diabète précoce','Diabète Pima','Diabète 2019','Rétinopathie diabétique',
+ 'Maladie rénale chronique','Maladie rénale Kaggle','Calcul rénal','HAM10000, métadonnées','Dermatologie'];
+const mean=a=>{a=a.filter(v=>v!==null&&Number.isFinite(v));return a.length?a.reduce((s,v)=>s+v,0)/a.length:null};
+const fmt=v=>v==null?'—':v.toFixed(4);
+const opts=(id,values)=>el(id).replaceChildren(...values.map(v=>new Option(labels[v]||v,v)));
+const rows=D.results, metrics=D.metrics;
+const leaderboard=D.methods.map(model=>{const r=rows.filter(x=>x.model===model);
+ return {model,...Object.fromEntries([...metrics,'fit_seconds'].map(k=>[k,mean(r.map(x=>x[k]))]))}});
+const layout={paper_bgcolor:'transparent',plot_bgcolor:'transparent',font:{color:'#e2e8f0'},
+ margin:{t:35,l:65,r:25,b:95},xaxis:{gridcolor:'#334155'},yaxis:{gridcolor:'#334155'}};
+const chart=(id,traces,extra={})=>Plotly.react(id,traces,{...layout,...extra},{responsive:true,displaylogo:false});
+function table(id,head,body){const t=document.createElement('table'),h=t.createTHead().insertRow();
+ head.forEach(v=>{const c=document.createElement('th');c.textContent=v;h.append(c)});
+ const b=t.createTBody();body.forEach(r=>{const tr=b.insertRow();r.forEach(v=>tr.insertCell().textContent=v)});
+ el(id).replaceChildren(t)}
+el('scope').textContent=D.ids.length+' jeux · '+D.methods.length+' modèles';
+const best=[...leaderboard].sort((a,b)=>b.accuracy-a.accuracy)[0];
+const topF=[...leaderboard].sort((a,b)=>b.f1-a.f1)[0];
+el('kpis').innerHTML=[['Meilleure exactitude moyenne',(100*best.accuracy).toFixed(2)+'%',nomModele(best.model)],
+ ['Meilleur F1 moyen',fmt(topF.f1),nomModele(topF.model)],['Jeux de données',D.ids.length,'Cohortes de l’article'],
+ ['Évaluations des modèles',rows.length,'Résultats de test']].map(([a,b,c])=>
+ `<div class="kpi"><span>${a}</span><strong>${b}</strong><span>${c}</span></div>`).join('');
+const tabs=[['overview','Classement et durée'],['explore','Jeux de données'],['article','Comparaison à l’article'],
+ ['stats','Friedman & Nemenyi'],['gallery','Figures']];
+tabs.forEach(([id,name],i)=>{const b=document.createElement('button');b.textContent=name;b.className=i?'':'active';
+ b.onclick=()=>{document.querySelectorAll('.panel,nav button').forEach(x=>x.classList.remove('active'));
+ el(id).classList.add('active');b.classList.add('active');if(id==='explore')explore();
+ if(id==='article')article();if(id==='stats')stats();window.dispatchEvent(new Event('resize'))};el('tabs').append(b)});
+opts('sort',[...metrics,'fit_seconds']);opts('metric',metrics);opts('articleMetric',metrics);
+opts('statMetric',Object.keys(D.stats));
+el('dataset').replaceChildren(...D.ids.map(id=>new Option(id+' · '+nomsJeux[Number(id.slice(1))-1],id)));
+function overview(){const k=el('sort').value;
+ const s=[...leaderboard].sort((a,b)=>k==='fit_seconds'?a[k]-b[k]:b[k]-a[k]);
+ table('leader',['Modèle',...metrics.map(m=>labels[m]),'Durée (s)'],s.map(r=>[nomModele(r.model),...metrics.map(k=>fmt(r[k])),fmt(r.fit_seconds)]));
+ chart('time',[{type:'scatter',mode:'markers+text',x:s.map(r=>r.fit_seconds),y:s.map(r=>100*r.accuracy),
+ text:s.map(r=>nomModele(r.model)),textposition:'top center',marker:{color:'#38bdf8',size:10}}],
+ {xaxis:{title:'Durée moyenne (s)',type:'log'},yaxis:{title:'Exactitude (%)'}});
+ chart('means',['accuracy','f1','roc_auc'].map((m,i)=>({type:'bar',name:labels[m],
+ x:s.map(r=>nomModele(r.model)),y:s.map(r=>r[m]),marker:{color:['#38bdf8','#10b981','#ec4899'][i]}})),
+ {barmode:'group',yaxis:{title:'Score',range:[0,1]},legend:{orientation:'h',y:1.15}})}
+function explore(){const id=el('dataset').value,k=el('metric').value;
+ const r=rows.filter(x=>x.dataset_id===id).sort((a,b)=>b[k]-a[k]);
+ chart('datasetChart',[{type:'bar',x:r.map(x=>nomModele(x.model)),y:r.map(x=>x[k]),marker:{color:'#10b981'}}],
+ {yaxis:{title:labels[k],range:[0,1]}})}
+function article(){const k=el('articleMetric').value;
+ const r=D.ids.map(id=>{const a=rows.filter(x=>x.dataset_id===id).sort((a,b)=>b[k]-a[k])[0];
+ const ref=D.reference.filter(x=>x.dataset_id===id&&x.metric===k).sort((a,b)=>b.article-a.article)[0];
+ return {id,model:a.model,score:a[k],paper:ref.article}});
+ chart('articleChart',[{type:'bar',name:'Meilleur projet',x:r.map(x=>x.id),y:r.map(x=>100*x.score),marker:{color:'#38bdf8'}},
+ {type:'bar',name:'Meilleur article',x:r.map(x=>x.id),y:r.map(x=>100*x.paper),marker:{color:'#f59e0b'}}],
+ {barmode:'group',yaxis:{title:'Pourcentage',range:[0,105]},legend:{orientation:'h',y:1.15}});
+ table('articleTable',['Jeu','Meilleur projet model','Projet %','Article %','Écart (points)'],
+ r.map(x=>[x.id,nomModele(x.model),(100*x.score).toFixed(2),(100*x.paper).toFixed(0),(100*(x.score-x.paper)).toFixed(2)]))}
+function stats(){const k=el('statMetric').value,s=D.stats[k];if(!s)return;
+ table('statsTable',['Indicateur','Jeux de données','Modèles','Friedman χ²','p','Diff. critique Nemenyi'],
+ Object.entries(D.stats).map(([m,r])=>[labels[m],r.n,r.k,r.chi2.toFixed(3),r.p.toExponential(3),r.cd.toFixed(3)]));
+ const ranks=Object.entries(s.ranks).sort((a,b)=>a[1]-b[1]);
+ chart('rankChart',[{type:'bar',x:ranks.map(x=>nomModele(x[0])),y:ranks.map(x=>x[1]),marker:{color:'#a78bfa'}}],
+ {yaxis:{title:'Rang moyen'}})}
+el('sort').onchange=overview;el('dataset').onchange=explore;el('metric').onchange=explore;
+el('articleMetric').onchange=article;el('statMetric').onchange=stats;
+el('figures').innerHTML=D.figures.map(f=>`<div class="card"><img src="${f.file}" alt="${f.title}"><p>${f.title}</p></div>`).join('');
+document.querySelectorAll('.gallery img').forEach(img=>img.onclick=()=>{el('large').src=img.src;el('lightbox').classList.add('open')});
+el('lightbox').onclick=()=>el('lightbox').classList.remove('open');
+overview();
+</script></body></html>

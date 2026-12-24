@@ -1,0 +1,163 @@
+\newcommand{\LignesInventaire}{D1 & Maladie cardiaque & 1190 & 11 & 2 & 952 & 238 & 0{,}00\,\% \\
+D2 & Cardiologie & 303 & 13 & 2 & 243 & 60 & 0{,}00\,\% \\
+D3 & Maladie cardiaque Kaggle & 1025 & 13 & 2 & 822 & 203 & 0{,}00\,\% \\
+D4 & Insuffisance cardiaque & 299 & 12 & 2 & 239 & 60 & 0{,}00\,\% \\
+D5 & BUPA, indicateur de partition & 345 & 6 & 2 & 276 & 69 & 0{,}00\,\% \\
+D6 & Patients hépatiques indiens & 583 & 10 & 2 & 466 & 117 & 0{,}07\,\% \\
+D7 & Cancer et foie COVID & 450 & 10 & 2 & 360 & 90 & 16{,}91\,\% \\
+D8 & Diabète précoce & 520 & 16 & 2 & 416 & 104 & 0{,}00\,\% \\
+D9 & Diabète Pima & 768 & 8 & 2 & 614 & 154 & 0{,}00\,\% \\
+D10 & Diabète 2019 & 951 & 17 & 2 & 759 & 192 & 0{,}28\,\% \\
+D11 & Rétinopathie diabétique & 1151 & 19 & 2 & 921 & 230 & 0{,}00\,\% \\
+D12 & Maladie rénale chronique & 400 & 24 & 2 & 320 & 80 & 10{,}54\,\% \\
+D13 & Maladie rénale Kaggle & 400 & 13 & 2 & 320 & 80 & 0{,}00\,\% \\
+D14 & Calcul rénal & 90 & 6 & 2 & 72 & 18 & 0{,}00\,\% \\
+D15 & HAM10000, métadonnées & 10015 & 4 & 7 & 8011 & 2004 & 0{,}14\,\% \\
+D16 & Dermatologie & 366 & 34 & 6 & 292 & 74 & 0{,}06\,\% \\
+}
+\newcommand{\LignesSelection}{D1 & Empilement classique & 85{,}71\,\% & 96{,}00\,\% & -10{,}29 \\
+D2 & Empilement multiniveau & 88{,}33\,\% & 89{,}00\,\% & -0{,}67 \\
+D3 & Empilement à deux niveaux & 72{,}41\,\% & 100{,}00\,\% & -27{,}59 \\
+D4 & AdaBoost & 83{,}33\,\% & 99{,}00\,\% & -15{,}67 \\
+D5 & Empilement à deux niveaux & 73{,}91\,\% & 82{,}00\,\% & -8{,}09 \\
+D6 & LogitBoost & 66{,}67\,\% & 80{,}00\,\% & -13{,}33 \\
+D7 & XGBoost & 100{,}00\,\% & 100{,}00\,\% & +0{,}00 \\
+D8 & Arbres extrêmement aléatoires & 91{,}35\,\% & 99{,}00\,\% & -7{,}65 \\
+D9 & Bagging classique & 71{,}43\,\% & 80{,}00\,\% & -8{,}57 \\
+D10 & Empilement multiniveau & 83{,}85\,\% & 97{,}00\,\% & -13{,}15 \\
+D11 & Empilement classique & 74{,}35\,\% & 72{,}00\,\% & +2{,}35 \\
+D12 & Forêt aléatoire & 98{,}75\,\% & 100{,}00\,\% & -1{,}25 \\
+D13 & Empilement classique & 100{,}00\,\% & 100{,}00\,\% & +0{,}00 \\
+D14 & Boosting classique & 77{,}78\,\% & 100{,}00\,\% & -22{,}22 \\
+D15 & LogitBoost & 71{,}11\,\% & 100{,}00\,\% & -28{,}89 \\
+D16 & Arbres extrêmement aléatoires & 98{,}65\,\% & 97{,}00\,\% & +1{,}65 \\
+}
+\newcommand{\LignesModeles}{Empilement classique & 83{,}85\,\% & 82{,}97\,\% & 81{,}06\,\% & 81{,}58\,\% & 90{,}12\,\% & 86{,}75\,\% \\
+CatBoost & 83{,}81\,\% & 82{,}84\,\% & 81{,}22\,\% & 81{,}74\,\% & 88{,}83\,\% & 85{,}07\,\% \\
+Empilement multiniveau & 83{,}54\,\% & 82{,}74\,\% & 80{,}29\,\% & 81{,}13\,\% & 89{,}91\,\% & 86{,}36\,\% \\
+Forêt aléatoire & 83{,}46\,\% & 81{,}86\,\% & 81{,}30\,\% & 81{,}26\,\% & 88{,}83\,\% & 85{,}49\,\% \\
+Empilement à deux niveaux & 83{,}45\,\% & 82{,}36\,\% & 81{,}11\,\% & 81{,}40\,\% & 89{,}77\,\% & 86{,}61\,\% \\
+LightGBM & 83{,}37\,\% & 81{,}96\,\% & 81{,}81\,\% & 81{,}64\,\% & 87{,}50\,\% & 83{,}40\,\% \\
+Boosting classique & 83{,}23\,\% & 81{,}34\,\% & 81{,}88\,\% & 81{,}42\,\% & 88{,}18\,\% & 84{,}58\,\% \\
+Arbres extrêmement aléatoires & 82{,}74\,\% & 82{,}41\,\% & 78{,}21\,\% & 79{,}48\,\% & 88{,}19\,\% & 84{,}19\,\% \\
+LogitBoost & 82{,}73\,\% & 81{,}34\,\% & 80{,}54\,\% & 80{,}40\,\% & 87{,}66\,\% & 84{,}20\,\% \\
+XGBoost & 82{,}48\,\% & 80{,}95\,\% & 80{,}75\,\% & 80{,}61\,\% & 88{,}11\,\% & 84{,}05\,\% \\
+Sous-espace aléatoire & 82{,}17\,\% & 80{,}73\,\% & 81{,}45\,\% & 80{,}83\,\% & 86{,}79\,\% & 82{,}77\,\% \\
+Bagging classique & 81{,}84\,\% & 79{,}92\,\% & 80{,}81\,\% & 80{,}18\,\% & 87{,}63\,\% & 84{,}01\,\% \\
+Dagging & 80{,}79\,\% & 80{,}39\,\% & 77{,}45\,\% & 78{,}12\,\% & 84{,}48\,\% & 79{,}06\,\% \\
+Arbre de décision & 79{,}34\,\% & 78{,}33\,\% & 77{,}71\,\% & 77{,}71\,\% & 80{,}16\,\% & 72{,}38\,\% \\
+AdaBoost & 78{,}67\,\% & 75{,}98\,\% & 78{,}66\,\% & 76{,}68\,\% & 86{,}89\,\% & 82{,}68\,\% \\
+}
+\newcommand{\LignesSelectionMesures}{D1 & 85{,}71\,\% & 83{,}33\,\% & 91{,}27\,\% & 87{,}12\,\% & 93{,}57\,\% & 94{,}48\,\% \\
+D2 & 88{,}33\,\% & 86{,}11\,\% & 93{,}94\,\% & 89{,}86\,\% & 91{,}81\,\% & 93{,}54\,\% \\
+D3 & 72{,}41\,\% & 78{,}16\,\% & 64{,}76\,\% & 70{,}83\,\% & 86{,}92\,\% & 88{,}36\,\% \\
+D4 & 83{,}33\,\% & 77{,}78\,\% & 70{,}00\,\% & 73{,}68\,\% & 92{,}62\,\% & 86{,}34\,\% \\
+D5 & 73{,}91\,\% & 73{,}91\,\% & 58{,}62\,\% & 65{,}38\,\% & 79{,}31\,\% & 74{,}04\,\% \\
+D6 & 66{,}67\,\% & 70{,}00\,\% & 92{,}77\,\% & 79{,}79\,\% & 66{,}55\,\% & 85{,}30\,\% \\
+D7 & 100{,}00\,\% & 100{,}00\,\% & 100{,}00\,\% & 100{,}00\,\% & 100{,}00\,\% & 100{,}00\,\% \\
+D8 & 91{,}35\,\% & 98{,}25\,\% & 87{,}50\,\% & 92{,}56\,\% & 96{,}76\,\% & 98{,}31\,\% \\
+D9 & 71{,}43\,\% & 59{,}62\,\% & 57{,}41\,\% & 58{,}49\,\% & 80{,}61\,\% & 62{,}84\,\% \\
+D10 & 83{,}85\,\% & 76{,}74\,\% & 61{,}11\,\% & 68{,}04\,\% & 88{,}53\,\% & 80{,}34\,\% \\
+D11 & 74{,}35\,\% & 80{,}00\,\% & 68{,}85\,\% & 74{,}01\,\% & 83{,}40\,\% & 86{,}68\,\% \\
+D12 & 98{,}75\,\% & 98{,}04\,\% & 100{,}00\,\% & 99{,}01\,\% & 100{,}00\,\% & 100{,}00\,\% \\
+D13 & 100{,}00\,\% & 100{,}00\,\% & 100{,}00\,\% & 100{,}00\,\% & 100{,}00\,\% & 100{,}00\,\% \\
+D14 & 77{,}78\,\% & 77{,}78\,\% & 77{,}78\,\% & 77{,}78\,\% & 76{,}54\,\% & 81{,}88\,\% \\
+D15 & 71{,}11\,\% & 59{,}53\,\% & 71{,}11\,\% & 63{,}63\,\% & 84{,}59\,\% & 32{,}92\,\% \\
+D16 & 98{,}65\,\% & 98{,}77\,\% & 98{,}65\,\% & 98{,}65\,\% & 99{,}98\,\% & 99{,}89\,\% \\
+}
+\newcommand{\LignesMesures}{Exactitude & 83{,}60\,\% & 93{,}19\,\% & 2 & 2 & 12 \\
+Précision & 82{,}38\,\% & 93{,}81\,\% & 2 & 2 & 12 \\
+Rappel & 80{,}86\,\% & 94{,}12\,\% & 2 & 3 & 11 \\
+F1 & 81{,}18\,\% & 92{,}94\,\% & 3 & 2 & 11 \\
+ROC-AUC & 88{,}82\,\% & 89{,}88\,\% & 7 & 1 & 8 \\
+AUPRC & 85{,}31\,\% & 83{,}56\,\% & 9 & 1 & 6 \\
+}
+\newcommand{\LignesStatistiques}{Exactitude & 16 & 15 & 48{,}915 & \ensuremath{9{,}27\times 10^{-6}} & 5{,}362 \\
+Précision & 16 & 15 & 38{,}538 & \ensuremath{4{,}30\times 10^{-4}} & 5{,}362 \\
+Rappel & 16 & 15 & 29{,}563 & \ensuremath{8{,}76\times 10^{-3}} & 5{,}362 \\
+F1 & 16 & 15 & 33{,}552 & \ensuremath{2{,}40\times 10^{-3}} & 5{,}362 \\
+ROC-AUC & 16 & 15 & 106{,}557 & \ensuremath{2{,}59\times 10^{-16}} & 5{,}362 \\
+AUPRC & 16 & 15 & 117{,}375 & \ensuremath{2{,}05\times 10^{-18}} & 5{,}362 \\
+}
+\newcommand{\LignesFichiers}{D1 & \url{DATA/D1_UCI_Heart_Disease/heart_statlog_cleveland_hungary_final.csv} & target \\
+D2 & \url{DATA/D7_Heart_CSV/heart.csv} & target \\
+D3 & \url{DATA/D7_Heart_CSV/heart_disease_1025.csv} & target \\
+D4 & \url{DATA/D9_Heart_Failure_Clinical_Records/heart_failure_clinical_records_dataset.csv} & DEATH\_EVENT \\
+D5 & \url{DATA/D2_BUPA_Liver_Disorders/bupa.data} & target \\
+D6 & \url{DATA/D14_Indian_Liver_Patient_ILPD/Indian Liver Patient Dataset (ILPD).csv} & target \\
+D7 & \url{DATA/D15_Covid_Liver/covid-liver.csv} & Cancer \\
+D8 & \url{DATA/D5_Diabetes_Early_Stage_Upload/diabetes_data_upload.csv} & class \\
+D9 & \url{DATA/D4_Diabetes_Pima/diabetes.csv} & Outcome \\
+D10 & \url{DATA/D6_Diabetes_2019/diabetes_dataset__2019.csv} & Diabetic \\
+D11 & \url{DATA/D12_Messidor_Diabetic_Retinopathy/messidor_features.arff} & Class \\
+D12 & \url{DATA/D11_Kidney_Disease_CKD/kidney_disease.csv} & classification \\
+D13 & \url{DATA/D13_New_Model/new_model.csv} & Class \\
+D14 & \url{DATA/D10_Kidney_Stone/kidney-stone-dataset.csv} & target \\
+D15 & \url{DATA/D16_Skin_Cancer/HAM10000_metadata.csv} & dx \\
+D16 & \url{DATA/D3_Dermatology/dermatology.data} & target \\
+}
+\newcommand{\LignesClasses}{D1 & 1 : 629, 0 : 561 \\
+D2 & 1 : 165, 0 : 138 \\
+D3 & 1 : 526, 0 : 499 \\
+D4 & 0 : 203, 1 : 96 \\
+D5 & 2 : 200, 1 : 145 \\
+D6 & 1 : 416, 2 : 167 \\
+D7 & Y : 310, N : 140 \\
+D8 & Positive : 320, Negative : 200 \\
+D9 & 0 : 500, 1 : 268 \\
+D10 & no : 685, yes : 266 \\
+D11 & 1 : 611, 0 : 540 \\
+D12 & ckd : 250, notckd : 150 \\
+D13 & 1 : 250, 0 : 150 \\
+D14 & 0 : 45, 1 : 45 \\
+D15 & nv : 6705, mel : 1113, bkl : 1099, bcc : 514, akiec : 327, vasc : 142, df : 115 \\
+D16 & 1 : 112, 3 : 72, 2 : 61, 5 : 52, 4 : 49, 6 : 20 \\
+}
+\newcommand{\LignesEcarts}{Empilement classique & 83{,}85\,\% & 91{,}81\,\% & -7{,}96 \\
+CatBoost & 83{,}81\,\% & 89{,}25\,\% & -5{,}44 \\
+Empilement multiniveau & 83{,}54\,\% & 89{,}44\,\% & -5{,}90 \\
+Forêt aléatoire & 83{,}46\,\% & 88{,}25\,\% & -4{,}79 \\
+Empilement à deux niveaux & 83{,}45\,\% & 88{,}75\,\% & -5{,}30 \\
+LightGBM & 83{,}37\,\% & 88{,}94\,\% & -5{,}57 \\
+Boosting classique & 83{,}23\,\% & 81{,}25\,\% & +1{,}98 \\
+Arbres extrêmement aléatoires & 82{,}74\,\% & 88{,}25\,\% & -5{,}51 \\
+LogitBoost & 82{,}73\,\% & 88{,}31\,\% & -5{,}58 \\
+XGBoost & 82{,}48\,\% & 88{,}62\,\% & -6{,}14 \\
+Sous-espace aléatoire & 82{,}17\,\% & 89{,}06\,\% & -6{,}89 \\
+Bagging classique & 81{,}84\,\% & 87{,}75\,\% & -5{,}91 \\
+Dagging & 80{,}79\,\% & 88{,}25\,\% & -7{,}46 \\
+Arbre de décision & 79{,}34\,\% & 87{,}75\,\% & -8{,}41 \\
+AdaBoost & 78{,}67\,\% & 87{,}94\,\% & -9{,}26 \\
+}
+\newcommand{\LignesRangs}{Empilement classique & 5{,}469 \\
+CatBoost & 6{,}156 \\
+Empilement à deux niveaux & 6{,}594 \\
+LightGBM & 6{,}719 \\
+LogitBoost & 6{,}719 \\
+Forêt aléatoire & 6{,}719 \\
+Empilement multiniveau & 6{,}781 \\
+Arbres extrêmement aléatoires & 7{,}594 \\
+Boosting classique & 8{,}000 \\
+XGBoost & 8{,}469 \\
+AdaBoost & 8{,}656 \\
+Sous-espace aléatoire & 8{,}906 \\
+Bagging classique & 9{,}875 \\
+Dagging & 10{,}469 \\
+Arbre de décision & 12{,}875 \\
+}
+\newcommand{\LignesTemps}{Empilement classique & 84{,}68\,\% & 0{,}81 \\
+CatBoost & 83{,}82\,\% & 0{,}36 \\
+Empilement multiniveau & 84{,}60\,\% & 8{,}91 \\
+Forêt aléatoire & 84{,}08\,\% & 0{,}30 \\
+Empilement à deux niveaux & 84{,}71\,\% & 3{,}13 \\
+LightGBM & 82{,}46\,\% & 0{,}09 \\
+Boosting classique & 82{,}58\,\% & 0{,}55 \\
+Arbres extrêmement aléatoires & 83{,}56\,\% & 0{,}23 \\
+LogitBoost & 83{,}11\,\% & 0{,}40 \\
+XGBoost & 82{,}96\,\% & 0{,}10 \\
+Sous-espace aléatoire & 81{,}13\,\% & 0{,}44 \\
+Bagging classique & 82{,}76\,\% & 0{,}48 \\
+Dagging & 80{,}35\,\% & 0{,}18 \\
+Arbre de décision & 78{,}92\,\% & 0{,}00 \\
+AdaBoost & 81{,}50\,\% & 0{,}28 \\
+}

@@ -1,0 +1,692 @@
+% Compilation : XeLaTeX, LuaLaTeX ou Tectonic.
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\setmainfont{lmroman10-regular.otf}[BoldFont=lmroman10-bold.otf,
+  ItalicFont=lmroman10-italic.otf,BoldItalicFont=lmroman10-bolditalic.otf]
+\usepackage[french]{babel}
+\usepackage[margin=2.5cm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,booktabs,longtable,tabularx,graphicx,xcolor}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\definecolor{bleu}{HTML}{153047}
+\definecolor{turquoise}{HTML}{007F86}
+\hypersetup{colorlinks=true,linkcolor=turquoise,urlcolor=turquoise,citecolor=turquoise,
+  pdftitle={Ensemble Learning – Classification utilisation de 15 modèles},pdfsubject={Projet de machine learning}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Projet ML}
+\fancyhead[R]{\small Apprentissage ensembliste}
+\fancyfoot[C]{\thepage}
+\setlength{\emergencystretch}{2em}
+\graphicspath{{figures/}}
+\input{tableaux/macros.tex}
+\input{tableaux/lignes.tex}
+\newcommand{\fig}[3]{\begin{figure}[htbp]\centering
+  \includegraphics[width=#1\linewidth]{#2}\caption{#3}\end{figure}}
+\begin{document}
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+  \thispagestyle{empty}
+  \centering
+  \vspace*{2.3cm}
+  {\color{turquoise}\large PROJET DE MACHINE LEARNING\par}
+  \vspace{1.1cm}
+  {\color{bleu}\Huge\bfseries Ensemble Learning – Classification utilisation de 15 modèles\par}
+  \vspace{.6cm}
+  {\Large Comparaison sur seize jeux de données cliniques\par}
+  \vspace{1.2cm}
+  \rule{.65\linewidth}{1pt}\par
+  \vspace{.7cm}
+  {\large Rapport final\par}
+  \vspace{.8cm}
+  {\normalsize Réalisé par\par}
+  \vspace{.25cm}
+  {\large Mohamed Ali Abidi\\Emir ElKefi\\Adem Brinsi\\Taha Aouani\\
+  Oussema Trabelsi\\Oussema Belgacem\par}
+  \vfill
+  {\normalsize Étude fondée sur Mahajan et al. (2024)\\
+  \url{https://doi.org/10.1007/s12553-024-00835-w}\par}
+  \vspace{1cm}
+\end{titlepage}
+\hypersetup{pageanchor=true}
+\pagenumbering{roman}
+\section*{Résumé}
+\addcontentsline{toc}{section}{Résumé}
+Ce projet étudie la classification de seize jeux de données tabulaires en
+comparant quinze variantes d’arbres et de méthodes ensemblistes. Le protocole
+associe une imputation numérique par voisins proches, une imputation
+catégorielle par forêt aléatoire et une séparation groupée des observations.
+Les réglages sont choisis sur l’entraînement. Les résultats sont confrontés
+aux tableaux de Mahajan et al. \cite{mahajan}.
+
+Sur les seize tests, l’exactitude moyenne des modèles sélectionnés en
+validation atteint \ExactitudeSelection{}. Le F1 moyen vaut \FSelection{} et
+la ROC-AUC moyenne \AUCSelection{}. L’empilement classique obtient la meilleure
+exactitude moyenne descriptive parmi les variantes évaluées séparément
+(\MeilleureMoyenne{}). Les écarts avec les valeurs publiées dépendent des
+partitions, des variables retenues et des réglages. Ces résultats ne valident
+aucun usage clinique.
+
+\smallskip
+\noindent\textbf{Mots-clés} — classification, bagging, boosting, empilement,
+imputation, validation groupée, évaluation.
+\clearpage
+\tableofcontents
+\clearpage
+\pagenumbering{arabic}
+
+\section{Introduction}
+\subsection{Contexte et problématique}
+Les données cliniques tabulaires comportent des mesures numériques, des
+variables catégorielles et des valeurs absentes. Les cohortes diffèrent par
+leurs effectifs, leurs cibles et leur mode de collecte. Un modèle peut
+apprendre des relations utiles tout en profitant involontairement de doublons,
+de variables indisponibles au moment de la prédiction ou d’un nettoyage
+ajusté sur les données de test.
+
+La question étudiée est la suivante. Comment comparer des méthodes
+ensemblistes sur des tâches hétérogènes avec un protocole de nettoyage et
+d’évaluation reproductible, puis interpréter les écarts avec l’étude de
+référence ?
+
+\subsection{Objectifs}
+\begin{enumerate}
+  \item Construire un nettoyage réutilisable pour les seize jeux.
+  \item Comparer quinze variantes selon un protocole commun de sélection.
+  \item Réserver un test groupé et rapporter six mesures de performance.
+  \item Comparer les scores aux tableaux publiés et examiner les limites.
+  \item Rendre les résultats consultables dans un tableau de bord hors ligne.
+\end{enumerate}
+Le projet est une étude de données existantes. Il ne propose pas un système
+de diagnostic destiné aux patients.
+
+\section{Revue de littérature}
+\subsection{Article de référence}
+Mahajan et al. \cite{mahajan} comparent quinze variantes sur seize jeux et
+rapportent l’exactitude, la précision, le rappel, F1, la ROC-AUC et l’AUPRC.
+Leur protocole décrit une recherche sur grille et une validation croisée à
+cinq plis. Les auteurs observent un avantage global des variantes
+d’empilement, notamment classique et multiniveau. Leur tableau 2 décrit les
+jeux et leurs tableaux 3 à 13 présentent les mesures.
+
+La présente étude reprend les identifiants et les familles de modèles.
+Les variables, la séparation groupée, la recherche de réglages et
+l’implémentation de certains modèles peuvent différer. Les écarts observés
+constituent une comparaison descriptive. Une réplication exacte demanderait
+les mêmes versions des données, partitions, hyperparamètres et conventions
+de calcul.
+
+\subsection{Familles d’apprentissage}
+Le \emph{bagging} agrège des modèles entraînés sur des échantillons
+différents. La forêt aléatoire introduit aussi une sélection de variables
+aux divisions des arbres \cite{breiman}. Les arbres extrêmement aléatoires
+accentuent la randomisation. Le sous-espace aléatoire diversifie les
+variables utilisées par les estimateurs.
+
+Le \emph{boosting} construit une suite de modèles qui améliore une fonction
+objectif. Le gradient boosting procède par approximation additive
+\cite{friedman}. AdaBoost, CatBoost, XGBoost et LightGBM sont comparés dans
+la campagne. L’implémentation de LogitBoost utilise des arbres de régression
+pondérés et une extension un contre tous pour les classes multiples.
+
+L’\emph{empilement} combine les sorties de modèles de base au moyen d’un
+méta-modèle. Les prédictions hors pli réduisent le risque de l’entraîner
+sur des prédictions produites par des modèles ayant vu les mêmes cibles
+\cite{wolpert}. Les variantes à plusieurs niveaux ajoutent des étapes
+de combinaison et augmentent le coût de calcul.
+
+\subsection{Travaux connexes}
+La revue de Mahajan et al. \cite{revue} situe les ensembles dans la
+prédiction de maladies. Les travaux sur les courbes ROC et précision-rappel
+éclairent l’interprétation des scores lorsque les classes sont déséquilibrées
+\cite{roc,pr}. La validation croisée et la séparation des données sont
+décrites dans la documentation de scikit-learn \cite{sklearn}.
+
+\section{Description des données}
+\subsection{Inventaire}
+Les fichiers locaux sont chargés par \texttt{dataset\_catalog.py}. La
+table~\ref{tab:inventaire} indique les effectifs effectivement chargés,
+le nombre de prédicteurs après exclusions et avant nettoyage, le nombre
+de classes, les effectifs d’entraînement et de test ainsi que la proportion
+de cellules manquantes parmi les prédicteurs.
+
+\begin{small}
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{llrrrrrr}
+\caption{Caractéristiques des seize jeux chargés.}\label{tab:inventaire}\\
+\toprule
+ID & Cohorte & $n$ & $p$ & Classes & Train & Test & Manq.\\
+\midrule\endfirsthead
+\toprule ID & Cohorte & $n$ & $p$ & Classes & Train & Test & Manq.\\\midrule
+\endhead
+\LignesInventaire
+\bottomrule
+\end{longtable}
+\end{small}
+Les identifiants D1 à D16 suivent l’article. Les noms des dossiers locaux
+suivent une autre numérotation dans certains cas. L’annexe donne les
+chemins exacts et les cibles. D10 contient 951 lignes dans la copie utilisée,
+contre 952 dans le tableau 2 de l’article.
+
+\subsection{Cibles et particularités}
+D4 porte sur l’événement de décès dans les données d’insuffisance cardiaque.
+D5 utilise le dernier champ BUPA pour documenter la convention du
+comparatif. L’UCI indique que ce champ est un sélecteur de partition et
+ne représente pas une présence de maladie hépatique \cite{bupa}. Son score
+ne mesure donc pas une capacité diagnostique.
+
+D7 exclut plusieurs variables de traitement, de survie et d’autres
+informations postérieures au diagnostic. Cette exclusion modifie le jeu de
+prédicteurs par rapport à une analyse qui les conserverait. D15 utilise les
+métadonnées HAM10000, sans images \cite{ham}. Les lignes d’une même lésion
+restent dans le même groupe. La variable de type de confirmation
+diagnostique doit être examinée au regard de la date réelle de prédiction.
+
+Des jeux proches peuvent partager des observations ou des sources. Pour les
+autres cohortes, les lignes aux prédicteurs identiques sont regroupées.
+Cette méthode ne garantit pas l’indépendance au niveau patient en l’absence
+d’identifiant approprié.
+
+\subsection{Distribution des classes}
+Les effectifs par classe sont fournis en annexe. Une classe minoritaire
+peut être mal reconnue même si l’exactitude globale est élevée. Les mesures
+par classe et les matrices de confusion complètent donc l’exactitude.
+
+\section{Méthodologie}
+\subsection{Préparation et imputation}
+Les marqueurs manquants et les espaces sont normalisés à la lecture.
+Les cibles absentes sont retirées. Le transformateur détermine sur
+l’entraînement les colonnes non vides et non constantes. La cible n’est
+pas utilisée comme prédicteur d’imputation.
+
+Pour une variable numérique, les distances sont calculées après
+standardisation. L’imputation KNN utilise les observations voisines dont
+les valeurs sont disponibles. Pour une ligne $i$ et une variable $j$,
+une écriture simplifiée de l’estimation est
+\[
+ \widehat{x}_{ij} =
+ \frac{\sum_{\ell\in N_{ij}} w_{i\ell} x_{\ell j}}
+      {\sum_{\ell\in N_{ij}} w_{i\ell}},
+ \qquad w_{i\ell}\propto 1/d(i,\ell).
+\]
+Les distances tiennent compte des composantes disponibles selon
+l’implémentation de \texttt{KNNImputer}. Après imputation, un second
+standardiseur est ajusté sur les valeurs complétées.
+
+Chaque colonne catégorielle dispose d’une forêt aléatoire entraînée sur
+les lignes où sa valeur est observée. Les prédicteurs comprennent les
+variables numériques complétées et les autres catégories encodées.
+Lorsque la colonne n’a qu’une classe observée ou qu’aucun prédicteur
+n’est utilisable, un classifieur constant appris est employé. Les catégories
+complétées sont encodées en indicatrices. Des indicateurs de valeurs
+manquantes sont ajoutés pour conserver cette information.
+
+\subsection{Séparation et sélection}
+La séparation repose sur \texttt{StratifiedGroupKFold}. Le premier pli
+d’une séparation à cinq plis sert de test, soit environ 20\,\% des lignes.
+Les groupes sont les identifiants de lésion pour D15 et les empreintes
+des lignes de prédicteurs pour les autres jeux. Le nombre de plis est
+réduit si une classe possède trop peu de groupes.
+
+Sur l’entraînement, trois plis groupés comparent les réglages. Pour chaque
+pli, le nettoyage est ajusté sur la partie d’entraînement puis appliqué à la
+validation. Les valeurs $k=3$ et $k=7$ sont comparées avec une forêt de
+60 arbres. Une forêt de 40 arbres est utilisée pour l’imputation
+catégorielle. L’exactitude moyenne de validation sélectionne $k$, puis le
+réglage de chaque modèle et le modèle retenu pour le jeu.
+
+Après la sélection, le nettoyage et les modèles sont ajustés sur tout
+l’entraînement. Les scores de test des quinze variantes sont conservés
+pour la comparaison descriptive. Le modèle principal reste celui choisi
+en validation. Sélectionner le meilleur modèle après lecture du test
+introduirait un biais de sélection.
+
+\subsection{Empilement groupé}
+Les méta-modèles sont entraînés sur des probabilités hors pli. Deux plis
+groupés sont utilisés à chaque niveau d’empilement. Le nettoyage des
+plis internes est celui déjà ajusté sur l’entraînement du pli externe.
+Les prédicteurs des lignes de validation interne ont donc contribué à cet
+ajustement non supervisé. Un réajustement complet du nettoyage à chaque
+pli interne renforcerait le protocole.
+
+\section{Implémentation}
+\subsection{Architecture}
+Deux points d’entrée structurent le projet.
+\begin{itemize}
+  \item \texttt{clean\_data.py} fournit le transformateur et un nettoyage
+  autonome des partitions.
+  \item \texttt{pipeline\_experimentation.py} réalise la sélection, le test,
+  la comparaison à l’article et la génération du tableau de bord.
+\end{itemize}
+Les modules \texttt{dataset\_catalog.py}, \texttt{models.py} et
+\texttt{article\_reference.py} définissent respectivement les sources,
+les modèles et l’extraction des tableaux de référence. Les résultats sont
+enregistrés dans \texttt{outputs/}. Le tableau de bord HTML utilise Plotly
+en local. Les modèles et transformateurs sélectionnés sont sérialisés
+avec joblib.
+
+\subsection{Bibliothèques et paramètres}
+Le traitement utilise NumPy, pandas, SciPy et scikit-learn. Les variantes
+CatBoost, XGBoost et LightGBM utilisent leurs bibliothèques respectives.
+La campagne enregistrée emploie la graine 42 et deux réglages par modèle.
+Les versions observées dans l’environnement actuel sont consignées dans
+\texttt{requirements-lock.txt}. Elles peuvent différer de celles de la
+campagne initiale.
+
+\begin{small}
+\begin{longtable}{p{.30\linewidth}p{.62\linewidth}}
+\caption{Principaux réglages comparés. Les paramètres complets figurent dans
+\texttt{models.py}.}\\
+\toprule Modèle & Réglages\\\midrule\endfirsthead
+\toprule Modèle & Réglages\\\midrule\endhead
+Bagging classique & 100 ou 180 arbres, fraction d’échantillons 0,8.\\
+Arbre de décision & Profondeur libre ou 10, feuille minimale 1 ou 2.\\
+Dagging & 5 ou 3 partitions groupées disjointes.\\
+Forêt aléatoire & 100 ou 180 arbres, profondeur libre ou 10.\\
+Arbres extrêmement aléatoires & 100 ou 180 arbres, profondeur libre ou 10.\\
+Sous-espace aléatoire & 100 ou 180 arbres, fraction de variables 0,7 ou 0,9.\\
+Boosting classique & 100 ou 180 arbres, taux 0,1 ou 0,05, profondeur 3.\\
+AdaBoost & 100 ou 180 estimateurs, taux 0,5 ou 1.\\
+CatBoost & 100 ou 180 itérations, profondeur 4 ou 6, taux 0,08.\\
+XGBoost & 100 ou 180 arbres, profondeur 3 ou 5, taux 0,08.\\
+LightGBM & 100 ou 180 arbres, 15 ou 31 feuilles, taux 0,08.\\
+LogitBoost & 100 ou 180 itérations, taux 0,1 ou 0,05.\\
+Empilement classique & Forêt, arbres aléatoires et régression logistique.\\
+Empilement à deux niveaux & Ajoute un niveau avec boosting et forêt.\\
+Empilement multiniveau & Ajoute un niveau avec arbres aléatoires et
+régression logistique.\\
+\bottomrule
+\end{longtable}
+\end{small}
+Les deux réglages modifient notamment la capacité des arbres de base.
+Cette recherche limitée rend la campagne réalisable, tout en laissant
+ouverte la possibilité d’une optimisation plus large.
+
+\section{Protocole expérimental}
+\subsection{Mesures}
+Dans le cas binaire, $TP$, $TN$, $FP$ et $FN$ désignent respectivement
+les vrais positifs, vrais négatifs, faux positifs et faux négatifs.
+\begin{align*}
+ \text{Exactitude} &= \frac{TP+TN}{TP+TN+FP+FN},&
+ \text{Précision} &= \frac{TP}{TP+FP},\\
+ \text{Rappel} &= \frac{TP}{TP+FN},&
+ F_1 &= \frac{2\,\text{Précision}\,\text{Rappel}}
+                 {\text{Précision}+\text{Rappel}}.
+\end{align*}
+La ROC trace le taux de vrais positifs en fonction du taux de faux
+positifs lorsque le seuil varie. La ROC-AUC résume cette courbe.
+La courbe précision-rappel décrit le compromis entre ces deux mesures.
+Le code utilise la précision moyenne (\emph{average precision}) pour
+la valeur appelée AUPRC dans les résultats. Cette convention peut différer
+d’une intégration trapézoïdale.
+
+En binaire, précision, rappel et F1 portent sur la classe positive
+configurée. En multiclasse, ils sont pondérés par les effectifs de classes.
+Les aires multiclasse utilisent une moyenne macro un contre tous.
+Ces conventions doivent être prises en compte dans la comparaison
+avec les tableaux de l’article.
+
+\subsection{Agrégation et tests statistiques}
+Les moyennes donnent le même poids à chaque jeu. Les rangs sont calculés
+par jeu, le rang 1 correspondant au meilleur score. Le test de Friedman
+compare les rangs des quinze variantes sur les jeux complets. Le seuil
+critique de Nemenyi est calculé à $\alpha=0{,}05$ à partir de la loi de
+l’étendue studentisée. Les tests sont exploratoires, car certaines
+cohortes peuvent être apparentées et les mesures sont multiples.
+
+\section{Résultats}
+\subsection{Sélection sur l’entraînement}
+Les modèles retenus en validation atteignent en moyenne
+\ExactitudeSelection{} d’exactitude, \PrecisionSelection{} de précision,
+\RappelSelection{} de rappel, \FSelection{} de F1, \AUCSelection{} de
+ROC-AUC et \APSelection{} d’AUPRC. Ces moyennes combinent des tâches
+différentes et ne représentent pas une performance clinique globale.
+
+\begin{small}
+\begin{longtable}{lp{.27\linewidth}rrr}
+\caption{Exactitude du modèle choisi en validation et maximum publié.
+L’écart est en points de pourcentage.}\label{tab:selection}\\
+\toprule ID & Modèle & Projet & Article & Écart\\\midrule\endfirsthead
+\toprule ID & Modèle & Projet & Article & Écart\\\midrule\endhead
+\LignesSelection
+\bottomrule
+\end{longtable}
+\end{small}
+\fig{.92}{comparaison}{Exactitude de test du modèle sélectionné en validation
+et maximum publié parmi les quinze variantes, par jeu.}
+
+Deux jeux dépassent le maximum publié, deux l’égalent à la précision
+affichée et douze restent en dessous. Les valeurs de l’article sont
+arrondies. Le maximum publié et la sélection sur l’entraînement ne
+correspondent pas à une règle de choix identique.
+
+\subsection{Comparaison des quinze variantes}
+La table~\ref{tab:modeles} présente les moyennes de test par variante.
+Les modèles sont triés selon l’exactitude moyenne. \MeilleurModele{} obtient
+\MeilleureMoyenne{}. Cette observation décrit la campagne et ne constitue
+pas un nouveau choix validé indépendamment.
+
+\begin{small}
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{p{.25\linewidth}rrrrrr}
+\caption{Moyennes par modèle sur les seize jeux.}\label{tab:modeles}\\
+\toprule Modèle & Exact. & Préc. & Rappel & F1 & ROC & AUPRC\\\midrule\endfirsthead
+\toprule Modèle & Exact. & Préc. & Rappel & F1 & ROC & AUPRC\\\midrule\endhead
+\LignesModeles
+\bottomrule
+\end{longtable}
+\end{small}
+\fig{.9}{modeles}{Exactitude moyenne de test des quinze variantes.
+L’échelle horizontale est resserrée pour rendre visibles les écarts.}
+
+\subsection{Matrices et courbes}
+La figure~\ref{fig:confusions} présente deux matrices de confusion.
+Les nombres sont les effectifs bruts et la couleur représente la
+proportion par classe réelle. D4 est binaire, alors que D15 comporte
+plusieurs classes. La lecture par classe est essentielle en présence
+de déséquilibre.
+\begin{figure}[htbp]\centering
+\includegraphics[width=.98\linewidth]{confusions}
+\caption{Matrices du modèle sélectionné en validation pour D4 et D15.}
+\label{fig:confusions}
+\end{figure}
+\fig{.92}{courbes}{Courbes ROC et précision-rappel sur le test de D4.
+La valeur AP correspond à la précision moyenne.}
+
+\subsection{Comparaison aux mesures de l’article}
+La table suivante compare, pour chaque mesure, la moyenne du modèle
+sélectionné à la moyenne des maxima publiés par jeu. Les colonnes de
+comptage indiquent le nombre de jeux au-dessus, à égalité ou en dessous.
+Le meilleur modèle publié peut changer selon la mesure.
+\begin{small}
+\begin{longtable}{lrrrrr}
+\caption{Comparaison descriptive par mesure.}\\
+\toprule Mesure & Projet & Article & Au-dessus & Égal & En dessous\\
+\midrule\endfirsthead
+\toprule Mesure & Projet & Article & Au-dessus & Égal & En dessous\\\midrule\endhead
+\LignesMesures
+\bottomrule
+\end{longtable}
+\end{small}
+La comparaison appariée par variante figure en annexe pour l’exactitude.
+Les différences de protocole et de définition des mesures empêchent
+d’attribuer les écarts à une seule cause.
+
+\subsection{Rangs et tests exploratoires}
+\begin{small}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{lrrrrr}
+\caption{Friedman et différence critique de Nemenyi.}\\
+\toprule Mesure & Jeux & Modèles & $\chi^2$ & $p$ & CD\\\midrule\endfirsthead
+\toprule Mesure & Jeux & Modèles & $\chi^2$ & $p$ & CD\\\midrule\endhead
+\LignesStatistiques
+\bottomrule
+\end{longtable}
+\end{small}
+Une valeur $p$ faible indique une différence globale de rangs sous les
+hypothèses du test. Elle ne désigne pas à elle seule les paires différentes.
+La différence critique est un seuil de comparaison des rangs moyens.
+Le tableau des rangs d’exactitude est fourni en annexe. La dépendance
+possible entre cohortes limite l’interprétation des tests.
+
+\section{Discussion}
+\subsection{Interprétation}
+Les variantes d’empilement figurent parmi les modèles bien classés.
+L’écart entre les premiers modèles est faible. Le classement peut changer
+avec une autre partition ou une recherche de réglages plus large.
+Le modèle choisi en validation pour un jeu peut aussi être différent
+du meilleur modèle observé sur son test.
+
+Sur D4, AdaBoost est sélectionné en validation. La matrice contient
+36 vrais négatifs, 4 faux positifs, 6 faux négatifs et 14 vrais positifs.
+Le rappel de la classe positive vaut 70\,\% et la précision 77,78\,\%.
+Ces six faux négatifs illustrent la nécessité d’examiner les erreurs
+par classe et leur coût potentiel.
+
+Le réglage du nettoyage et le choix des modèles réutilisent les plis
+de validation. Les scores de validation peuvent donc être optimistes
+après sélection. Le test réservé fournit l’évaluation finale du modèle
+choisi selon ce protocole.
+
+Les écarts importants avec l’article concernent notamment D3, D14 et D15.
+D14 ne comporte que 90 observations avant séparation, ce qui rend les
+scores sensibles à quelques erreurs. Pour D15, le regroupement par lésion
+et l’utilisation des seules métadonnées influencent la tâche. Pour D3,
+les versions, les doublons et les partitions doivent être vérifiés avant
+de conclure à une cause précise.
+
+\subsection{Pourquoi les scores publiés ne sont-ils pas retrouvés ?}
+La table~\ref{tab:ecarts_exemples} sépare deux comparaisons. Le modèle
+retenu en validation est évalué sur notre test. La colonne « Article,
+même nom » donne le score publié de la variante portant le même nom.
+Les deux colonnes de maximum décrivent les meilleurs scores de test de
+chaque campagne. Ces maxima sont descriptifs et ne servent pas à choisir
+le modèle final.
+
+\begin{small}
+\begin{table}[htbp]\centering
+\caption{Exemples d’exactitude en pourcentage. Les valeurs publiées sont
+arrondies.}\label{tab:ecarts_exemples}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrr}
+\toprule
+Jeu & Projet choisi & Article, même nom & Max. projet & Max. article\\
+\midrule
+D3  & 72,41 & 100 & 84,24 & 100\\
+D4  & 83,33 &  75 & 91,67 &  99\\
+D10 & 83,85 &  85 & 83,85 &  97\\
+D14 & 77,78 &  72 & 83,33 & 100\\
+D15 & 71,11 &  98 & 71,11 & 100\\
+\bottomrule
+\end{tabular}
+\end{table}
+\end{small}
+
+\paragraph{Différences vérifiées.}
+L’article décrit une recherche sur grille avec cinq plis de validation.
+Notre campagne compare deux réglages par modèle sur trois plis groupés
+et réserve un test groupé. Les partitions et les réglages peuvent donc
+conduire à des scores différents. Nous regroupons les doublons de
+prédicteurs et, pour D15, les observations d’une même lésion. Le fichier
+D10 chargé contient 951 lignes, contre 952 dans le tableau de l’article.
+Pour D7, plusieurs champs postérieurs au diagnostic ont été exclus.
+Les modèles sont des implémentations inspirées des variantes publiées,
+avec des paramètres et une préparation propres à notre projet.
+
+\paragraph{Conséquences possibles.}
+Sur D3, même le maximum de notre test reste inférieur au maximum publié.
+Sur D14, un seul exemple de plus correctement classé change l’exactitude
+de 5,56 points sur les 18 observations de test. Sur D15, la séparation
+par lésion et l’usage des métadonnées doivent être pris en compte lors
+de la comparaison. Sur D4, le modèle choisi dépasse la valeur publiée
+pour AdaBoost tout en restant sous le maximum de l’article. Ces exemples
+montrent l’importance de préciser la règle de comparaison.
+
+\paragraph{Limite de l’explication.}
+La contribution de chaque différence n’a pas été isolée par une
+expérience contrôlée. Les versions exactes, partitions et configurations
+de l’article doivent être vérifiées pour attribuer les écarts à une
+cause particulière. Une étude complémentaire pourrait modifier un seul
+élément du protocole à la fois et répéter les séparations.
+
+\subsection{Limites de validité}
+\begin{itemize}
+  \item Une seule séparation de test ne mesure pas toute l’incertitude.
+  \item Les doublons de prédicteurs ne remplacent pas un identifiant patient.
+  \item D5 n’a pas de cible diagnostique hépatique.
+  \item D7 exclut des champs postérieurs au diagnostic et D15 demande une
+  vérification de la disponibilité temporelle des variables.
+  \item L’empilement interne réutilise un nettoyage ajusté au niveau externe.
+  \item Les deux réglages par modèle limitent l’exploration des paramètres.
+\end{itemize}
+Une validation externe par patient et établissement serait nécessaire
+avant toute interprétation clinique. La calibration, la sensibilité par
+classe et les conséquences des erreurs devraient être étudiées selon
+un usage défini.
+
+\subsection{Coût et reproductibilité}
+Les temps de \texttt{fit} enregistrés concernent l’ajustement final des
+modèles. Ils n’incluent pas toute la recherche de réglages ni l’ensemble
+du nettoyage. Ils dépendent de la machine et de la concurrence des
+processus. Les moyennes sont fournies en annexe.
+
+\section{Conclusion et perspectives}
+Le projet fournit un protocole commun d’imputation apprise, de sélection
+groupée et d’évaluation sur seize jeux. Il reproduit l’intérêt général
+de l’empilement observé dans l’article, avec un classement et des scores
+qui ne coïncident pas uniformément. Les résultats doivent être lus avec
+les limites des cibles et des partitions.
+
+Une suite utile consisterait à répéter les séparations groupées, estimer
+des intervalles d’incertitude, élargir la recherche de paramètres et
+réajuster le nettoyage dans chaque pli interne de l’empilement.
+Une validation externe indépendante et une étude de calibration
+précéderaient toute utilisation clinique.
+
+\clearpage
+\appendix
+\section{Reproduction de la campagne}
+Depuis la racine du projet, installer les dépendances puis lancer
+l’expérience. La campagne complète peut prendre du temps.
+\begin{verbatim}
+python -m pip install -r requirements.txt
+python clean_data.py
+python pipeline_experimentation.py --workers 4
+\end{verbatim}
+Le nettoyage autonome est facultatif avant l’expérience. Le pipeline
+expérimental ajuste son propre nettoyage dans les plis. Pour réutiliser
+les résultats déjà enregistrés avec les mêmes réglages,
+\begin{verbatim}
+python pipeline_experimentation.py --resume --workers 4
+\end{verbatim}
+Ouvrir \texttt{dashboard/index.html} dans un navigateur. Les fichiers
+\texttt{outputs/results.csv}, \texttt{outputs/article\_comparison.csv} et
+les dossiers \texttt{outputs/D*/} contiennent les mesures, prédictions,
+validations et modèles. Les réglages sont dans
+\texttt{outputs/run\_config.json}. Charger uniquement des fichiers joblib
+de confiance.
+
+\section{Sources et distributions}
+Les chemins identifient les fichiers réellement utilisés. Les références
+de sources proposées par l’article figurent dans ses références 26 à 41.
+Les copies locales peuvent différer des versions publiées.
+\begin{scriptsize}
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{lp{.68\linewidth}p{.18\linewidth}}
+\caption{Fichiers et cibles du catalogue.}\\
+\toprule ID & Fichier local & Cible\\\midrule\endfirsthead
+\toprule ID & Fichier local & Cible\\\midrule\endhead
+\LignesFichiers
+\bottomrule
+\end{longtable}
+\end{scriptsize}
+\begin{small}
+\begin{longtable}{lp{.78\linewidth}}
+\caption{Effectifs des classes dans les données chargées.}\\
+\toprule ID & Classe et effectif\\\midrule\endfirsthead
+\toprule ID & Classe et effectif\\\midrule\endhead
+\LignesClasses
+\bottomrule
+\end{longtable}
+\end{small}
+
+\subsection{Repères bibliographiques des jeux}
+Le tableau~2 de Mahajan et al. \cite{mahajan} renvoie aux références
+26 à 41 de cet article. Les repères ci-dessous permettent de retrouver ces
+sources. Ils décrivent les références citées dans l’article et ne
+certifient pas la provenance des copies locales.
+\begin{small}
+\begin{longtable}{llp{.61\linewidth}}
+\toprule ID & Réf. article & Source ou étude citée\\\midrule\endfirsthead
+\toprule ID & Réf. article & Source ou étude citée\\\midrule\endhead
+D1 & 26 & Alizadehsani et al., base pour le diagnostic coronarien.\\
+D2 & 27 & Janosi et al., Heart Disease, UCI.\\
+D3 & 28 & Lapp, Heart Disease Dataset, Kaggle.\\
+D4 & 29 & Chicco et Jurman, survie des patients avec insuffisance cardiaque.\\
+D5 & 30 & Forsyth, Liver Disorders, UCI.\\
+D6 & 31 & Ramana, Indian Liver Patient Dataset, UCI.\\
+D7 & 32 & Fedesoriano, COVID-19 Effect on Liver Cancer Prediction, Kaggle.\\
+D8 & 33 & Early Stage Diabetes Risk Prediction, UCI.\\
+D9 & 34 & Mahgoub, Diabetes Prediction System, Kaggle.\\
+D10 & 35 & Tigga, Diabetes Dataset 2019, Kaggle.\\
+D11 & 36 & Antal et Hajdu, dépistage automatique de la rétinopathie diabétique.\\
+D12 & 37 & Iqbal, Chronic Kidney Disease Dataset, Kaggle.\\
+D13 & 38 & Pandit, Chronic Kidney Disease, Kaggle.\\
+D14 & 39 & Ghadiya, Kidney Stone Dataset, Kaggle.\\
+D15 & 40 & Mader, Skin Cancer MNIST: HAM10000, Kaggle.\\
+D16 & 41 & Ilter, Dermatology Dataset, UCI.\\
+\bottomrule
+\end{longtable}
+\end{small}
+
+\section{Comparaisons complémentaires}
+\begin{small}
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{lrrrrrr}
+\caption{Six mesures de test du modèle sélectionné en validation, par jeu.}\\
+\toprule ID & Exact. & Préc. & Rappel & F1 & ROC & AUPRC\\\midrule\endfirsthead
+\toprule ID & Exact. & Préc. & Rappel & F1 & ROC & AUPRC\\\midrule\endhead
+\LignesSelectionMesures
+\bottomrule
+\end{longtable}
+\end{small}
+\begin{small}
+\begin{longtable}{p{.40\linewidth}rrr}
+\caption{Exactitude moyenne du projet et de l’article, par variante.
+L’écart est exprimé en points.}\\
+\toprule Modèle & Projet & Article & Écart\\\midrule\endfirsthead
+\toprule Modèle & Projet & Article & Écart\\\midrule\endhead
+\LignesEcarts
+\bottomrule
+\end{longtable}
+\begin{longtable}{p{.50\linewidth}r}
+\caption{Rang moyen d’exactitude, rang faible préférable.}\\
+\toprule Modèle & Rang\\\midrule\endfirsthead
+\toprule Modèle & Rang\\\midrule\endhead
+\LignesRangs
+\bottomrule
+\end{longtable}
+\begin{longtable}{p{.50\linewidth}rr}
+\caption{Exactitude moyenne de validation et durée moyenne
+d’ajustement final en secondes.}\\
+\toprule Modèle & Validation & Durée\\\midrule\endfirsthead
+\toprule Modèle & Validation & Durée\\\midrule\endhead
+\LignesTemps
+\bottomrule
+\end{longtable}
+\end{small}
+
+\begin{thebibliography}{99}
+\bibitem{mahajan} P. Mahajan, S. Uddin, F. Hajati, M. A. Moni et E. Gide.
+\emph{A comparative evaluation of machine learning ensemble approaches for
+disease prediction using multiple datasets}. Health and Technology, 14,
+597--613, 2024. \url{https://doi.org/10.1007/s12553-024-00835-w}.
+\bibitem{revue} P. Mahajan, S. Uddin, F. Hajati et M. A. Moni.
+\emph{Ensemble Learning for Disease Prediction: A Review}. Healthcare,
+11(12), 1808, 2023. \url{https://doi.org/10.3390/healthcare11121808}.
+\bibitem{breiman} L. Breiman. \emph{Random Forests}. Machine Learning,
+45, 5--32, 2001. \url{https://doi.org/10.1023/A:1010933404324}.
+\bibitem{friedman} J. H. Friedman. \emph{Greedy Function Approximation:
+A Gradient Boosting Machine}. Annals of Statistics, 29(5), 1189--1232, 2001.
+\url{https://doi.org/10.1214/aos/1013203451}.
+\bibitem{wolpert} D. H. Wolpert. \emph{Stacked Generalization}.
+Neural Networks, 5(2), 241--259, 1992.
+\url{https://doi.org/10.1016/S0893-6080(05)80023-1}.
+\bibitem{roc} A. A. de Hond, E. W. Steyerberg et B. van Calster.
+\emph{Interpreting area under the receiver operating characteristic curve}.
+Lancet Digital Health, 4(12), e853--e855, 2022.
+\bibitem{pr} V. Ozenne, F. Subtil et D. Maucort-Boulch.
+\emph{The precision--recall curve overcame the optimism of the receiver
+operating characteristic curve in rare diseases}. Journal of Clinical
+Epidemiology, 68(8), 855--859, 2015.
+\bibitem{bupa} UCI Machine Learning Repository. \emph{Liver Disorders}.
+\url{https://archive.ics.uci.edu/dataset/60/liver+disorders}.
+\bibitem{ham} P. Tschandl, C. Rosendahl et H. Kittler.
+\emph{The HAM10000 dataset, a large collection of multi-source
+dermatoscopic images of common pigmented skin lesions}. Scientific Data,
+5, 180161, 2018. \url{https://doi.org/10.1038/sdata.2018.161}.
+\bibitem{sklearn} Scikit-learn. Documentation de la validation croisée et
+de l’imputation. \url{https://scikit-learn.org/stable/modules/cross_validation.html}
+et \url{https://scikit-learn.org/stable/modules/impute.html}.
+\end{thebibliography}
+\end{document}
